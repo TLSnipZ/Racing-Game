@@ -1,3 +1,4 @@
+import { foundry } from './foundry';
 import { drawCar } from './sprites';
 import { profiles, type CarId } from './cars';
 import { barrier, ironworks } from './ironworks';
@@ -153,69 +154,73 @@ export function createScene(canvas: HTMLCanvasElement) {
       canvas.height = height * 2;
       c.scale(2, 2);
       c.imageSmoothingEnabled = false;
-      sky = industrial ? ironworks(w + 96, loose) : dockyard(w + 96);
+      if (!loose) sky = industrial ? ironworks(w + 96, false) : dockyard(w + 96);
     }
-    const { scale, playerX, rivalX, beam, start } = project(view, w, run.distance);
-    const road = view.player * 29 * scale;
-    const scroll = reduced ? 0 : road;
-    c.drawImage(sky, -Math.round(scroll * .006), 0);
-    c.fillStyle = industrial ? gradient(c,150,height,loose ? '#675345' : '#41606c','#303840','#192635','#101b29') :
-      gradient(c, 150, height, '#292343', '#483450', '#231d34', '#141326');
-    c.fillRect(0, 150, w, 120);
-    const stripe = (color: string, y: number, h: number) => {
-      c.fillStyle = color;
-      c.fillRect(0, y, w, h);
-    };
-    stripe('#080e22', 148, 12);
-    stripe('#67577b', 149, 2);
-    stripe('#f78e8b', 157, 1);
-    for (let x = -(scroll * 0.64 % 36); x < w; x += 36) {
-      c.fillStyle = '#191330';
-      c.fillRect(x, 138, 2, 12);
-      c.fillStyle = '#ff967a';
-      c.fillRect(x, 152, 5, 2);
-    }
-    stripe('#1b1431', 140, 1.5);
-    stripe('#17162b', 145, 1);
-    for (let x = 25 - (scroll * 0.32 % 244); x < w; x += 244) {
-      c.fillStyle = '#16142c';
-      c.fillRect(x, 88, 2, 61);
-      c.fillRect(x, 88, 17, 2);
-      c.shadowBlur = 14;
-      c.shadowColor = '#ffad6e';
-      c.fillStyle = '#ffdfac';
-      c.fillRect(x + 8, 90, 9, 1.5);
-      c.shadowBlur = 0;
-    }
-    if (industrial) barrier(c,w,scroll,loose);
-    for (let x = -(scroll % 512); x < w; x += 512) c.drawImage(tile, x, 160);
-    for (const y of [177,193,226,245]) stripe('#07102129',y,3);
-    stripe('#b8c2ce44',203,1);
-    for (let x = -(scroll % 152); x < w; x += 152) {
-      c.fillStyle = '#ece6d8d0';
-      c.fillRect(x, 203, 78, 2);
-      c.fillStyle = '#14131c70';
-      c.fillRect(x+10,205,68,1);
-      c.fillRect(x+48,160,1,95);
-      c.fillStyle = '#f9d595';
-      c.fillRect(x+88,203,4,2);
-      c.fillStyle = '#eeeeff30';
-      c.fillRect(x+49,160,1,95);
-      c.fillRect(x+88,166,43,1);
-      c.fillRect(x-19,240,74,1);
-    }
-    stripe(industrial ? '#efaf48' : '#c27b85', 255, 2);
-    stripe(industrial ? '#efaf48' : '#a76a84', 259, 1);
-    stripe('#080e19',262,8);
-    // Close rail, reflectors and joints pass faster than the lamp posts.
-    for (let x = -(scroll * 1.36 % 211); x < w; x += 211) {
-      c.fillStyle = '#364353';
-      c.fillRect(x,262,205,2);
-      c.fillStyle = '#e8effb';
-      c.fillRect(x+8,262,36,2);
-      c.fillStyle = '#ff7142';
-      c.fillRect(x+36,265,14,2);
-      c.fillRect(x+54,265,5,2);
+    const { scale, playerX, rivalX, beam, start, camera } = project(view, w, run.distance);
+    if (loose) {
+      foundry(c,w,camera,reduced);
+    } else {
+      const road = view.player * 29 * scale;
+      const scroll = reduced ? 0 : road;
+      c.drawImage(sky, -Math.round(scroll * .006), 0);
+      c.fillStyle = industrial ? gradient(c,150,height,'#41606c','#303840','#192635','#101b29') :
+        gradient(c, 150, height, '#292343', '#483450', '#231d34', '#141326');
+      c.fillRect(0, 150, w, 120);
+      const stripe = (color: string, y: number, h: number) => {
+        c.fillStyle = color;
+        c.fillRect(0, y, w, h);
+      };
+      stripe('#080e22', 148, 12);
+      stripe('#67577b', 149, 2);
+      stripe('#f78e8b', 157, 1);
+      for (let x = -(scroll * 0.64 % 36); x < w; x += 36) {
+        c.fillStyle = '#191330';
+        c.fillRect(x, 138, 2, 12);
+        c.fillStyle = '#ff967a';
+        c.fillRect(x, 152, 5, 2);
+      }
+      stripe('#1b1431', 140, 1.5);
+      stripe('#17162b', 145, 1);
+      for (let x = 25 - (scroll * 0.32 % 244); x < w; x += 244) {
+        c.fillStyle = '#16142c';
+        c.fillRect(x, 88, 2, 61);
+        c.fillRect(x, 88, 17, 2);
+        c.shadowBlur = 14;
+        c.shadowColor = '#ffad6e';
+        c.fillStyle = '#ffdfac';
+        c.fillRect(x + 8, 90, 9, 1.5);
+        c.shadowBlur = 0;
+      }
+      if (industrial) barrier(c,w,scroll,false);
+      for (let x = -(scroll % 512); x < w; x += 512) c.drawImage(tile, x, 160);
+      for (const y of [177,193,226,245]) stripe('#07102129',y,3);
+      stripe('#b8c2ce44',203,1);
+      for (let x = -(scroll % 152); x < w; x += 152) {
+        c.fillStyle = '#ece6d8d0';
+        c.fillRect(x, 203, 78, 2);
+        c.fillStyle = '#14131c70';
+        c.fillRect(x+10,205,68,1);
+        c.fillRect(x+48,160,1,95);
+        c.fillStyle = '#f9d595';
+        c.fillRect(x+88,203,4,2);
+        c.fillStyle = '#eeeeff30';
+        c.fillRect(x+49,160,1,95);
+        c.fillRect(x+88,166,43,1);
+        c.fillRect(x-19,240,74,1);
+      }
+      stripe(industrial ? '#efaf48' : '#c27b85', 255, 2);
+      stripe(industrial ? '#efaf48' : '#a76a84', 259, 1);
+      stripe('#080e19',262,8);
+      // Close rail, reflectors and joints pass faster than the lamp posts.
+      for (let x = -(scroll * 1.36 % 211); x < w; x += 211) {
+        c.fillStyle = '#364353';
+        c.fillRect(x,262,205,2);
+        c.fillStyle = '#e8effb';
+        c.fillRect(x+8,262,36,2);
+        c.fillStyle = '#ff7142';
+        c.fillRect(x+36,265,14,2);
+        c.fillRect(x+54,265,5,2);
+      }
     }
     if (start >= 0) {
       c.fillStyle = '#eff5fbbb';

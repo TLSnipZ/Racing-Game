@@ -52,7 +52,8 @@ export function project(view: Shot, width: number, distance: number) {
   const px = 29 * scale;
   const gap = Math.abs(view.player - view.rival);
   const left = 134 * scale;
-  const center = Math.max(left + width * .074, width * .401) + width * .245 * view.coast;
+  const grid = Math.max(left + width * .074, width * .401);
+  const center = grid + width * .245 * view.coast;
   const behind = center - left - width * .08 * view.coast;
   const aheadRoom = width * (.86 + .085 * view.coast) - center;
   const back = center - behind * Math.tanh(.39 * gap * px / behind);
@@ -65,7 +66,7 @@ export function project(view: Shot, width: number, distance: number) {
   const ahead = view.player >= view.rival;
   return {
     scale, playerX: ahead ? front : back, rivalX: ahead ? back : front,
-    beam, start: beam - distance * px,
+    beam, start: beam - distance * px, camera: grid + distance * px - beam,
   };
 }
 

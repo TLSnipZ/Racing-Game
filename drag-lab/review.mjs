@@ -13,7 +13,7 @@ const edges = [0,2600,6380,9085,12790];
 const results = [];
 await mkdir(out,{recursive:true});
 async function compare(source, mobile, iteration) {
-  const name = source.includes('DRAG-004') ? '004' : '005';
+  const name = source.includes('DRAG-005/') ? '005' : '005B';
   const page = await browser.newPage({viewport:mobile ? {width:360,height:800} : {width:1366,height:800},
     hasTouch:mobile, isMobile:mobile, reducedMotion:'no-preference'});
   page.setDefaultTimeout(5000);

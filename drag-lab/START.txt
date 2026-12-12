@@ -1,47 +1,41 @@
-DRAG-005   |   Nico   |   Windows
+DRAG-005B   |   Nico   |   Windows
 
 ZIP ganz entpacken. Einen alten Testserver auf Port 4176 mit Strg+C beenden.
-Start.cmd doppelklicken und das Fenster offen lassen.
+Start.cmd doppelklicken, das Fenster offen lassen und die Demo öffnen.
 Alternativ in PowerShell im entpackten Ordner ausführen
     node start.cjs
 
-Normal     http://127.0.0.1:4176/
 Demo       http://127.0.0.1:4176/?demo=1
+Normal     http://127.0.0.1:4176/
+Tafel      Fuhrpark.png in Originalgröße öffnen
+A/B-Clip   Foundry-AB.mp4 mit beiden Fahrten übereinander öffnen
 
 Node.js 24 genügt. Ohne Node nutzt Start.cmd den Python-3-Launcher,
 falls er installiert ist. Strg+C beendet den Server.
 
-1   Akari RZ-T   |   ca. 1 Minute
-    Für einen frischen Test die Demo in einem privaten Fenster öffnen.
-    Der blaue Akari RZ-T steht in der Garage. Ironworks und Foundry
-    mit 201 m sind vorausgewählt. „Enter strip“ öffnen, erst mal stehen
-    bleiben. Erkennst du den R34-Einfluss auch neben Meis Pico?
+1   Garage
+    Für einen frischen Test ein privates Fenster öffnen. In der Demo stehen
+    alle drei Wagen bereit. Unterhalb von „Current setup“ den Wagen wählen.
+    Der blaue Akari fährt auf der unteren Spur. Bei zwei gleichen Modellen
+    fährt der Gegner oben in Silber. Die Startfarbe des Pico ist Gelb.
 
-2   Schalten und Ziel   |   ca. 1 Minute
-    Ton aus lassen. Mit Leertaste oder Start run den Countdown starten.
-    Bei „Launch!“ erneut drücken. Bei „↑ Shift!“ jeweils einmal drücken.
-    Eine gute Schaltung zeigt „✓ Perfect“. Links neben dem Lautsprecher
-    lässt sich die Bewegung reduzieren.
-    Sind Drehzahl, Gang und Schalthinweis im Fahren sofort zu erkennen?
+2   Foundry 201 m
+    Ironworks und 201 m wählen, dann „Enter strip“. In Ruhe die Startposition
+    ansehen. Leertaste oder „Start run“ drücken, bei „Launch!“ erneut drücken,
+    bei „↑ Shift!“ jeweils einmal schalten. Volle Bewegung mit der Taste links
+    neben dem Ton einschalten, falls das System reduzierte Bewegung vorgibt.
+    Auf Pfosten, Hallen und Skyline achten. Der Streifen im Schachbrett
+    markiert die Messposition der Fahrzeugnase.
 
-    Beide Wagen passieren die Ziellinie. Mit Skip oder Esc kannst du
-    das Ausrollen überspringen. Rematch (R) und Garage (G) lösen den
-    Beleg ein. Collect oder Leertaste auf der Karte zahlt aus und lässt
-    die Karte stehen. Mit Tab und Enter kannst du die Menüs bedienen.
+3   Zieleinfahrt
+    Ausrollen abwarten. Bei einem zweiten Lauf mit Esc oder „Skip“ abkürzen.
+    R startet den Rematch, G führt nach dem Ziel zur Garage zurück. Ein offener
+    Beleg wird dabei einmal abgerechnet. Einen weiteren Wagen auswählen.
 
-3   Teilevergleich   |   ca. 1 Minute
-    Garage → Edit setup → Track Semi-Slicks. Das Häkchen zeigt weiterhin
-    die montierten Reifen. Die Vorschau zeigt für Foundry 11,500 s mit
-    Serienreifen und 10,800 s mit den neuen Reifen. Fit free drücken und
-    in der Garage die neue Bereifung prüfen. Noch einmal fahren.
+Im selben Browserprofil unter derselben Adresse teilen DRAG-005 und DRAG-005B
+die Lab-Teststände. Normal und Demo bleiben voneinander getrennt. „Restart demo“
+setzt den Demo-Fortschritt für beide Builds zurück. Für getrennte Vergleiche
+verschiedene Profile verwenden. DRAG-005.zip bleibt die Rückfallversion.
 
-Vergleich und Grenzen
-    Vergleich.pdf zeigt DRAG-004 und DRAG-005. Im Ordner Vergleich liegen
-    die Originalbilder. Die Referenzzeiten sind automatisierte Läufe.
-    DRAG-004 und DRAG-005 teilen sich pro Adresse und Browserprofil die
-    bisherigen Teststände. „Restart demo“ setzt nur die Demo zurück,
-    auch für DRAG-004. Der normale Fortschritt bleibt getrennt.
-
-    Speed-Feinschliff bleibt offen. Optik-Tuning und die beiden anderen
-    Autos folgen später. Geprüft in Chromium unter Linux mit Tastatur und
-    emuliertem Touch. Windows, echtes Handy und iGPU noch offen.
+Geprüft mit Chromium unter Linux und emuliertem Touch. Windows, echtes Handy,
+iGPU und Nicos Einschätzung zum Speedgefühl stehen noch aus.

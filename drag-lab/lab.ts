@@ -1,5 +1,5 @@
-import { workshop } from './workshop';
-import { carIds, parked, profiles, type CarId } from './cars';
+import { garagePhoto, parked } from './sprites';
+import { carIds, profiles, type CarId } from './cars';
 import { collect, crew, finish, fit, jobs, models, options, parts, pending, prize, production, rivals,
   courses, demoStart, industrialRival, select, setup, slots, start, stripFor, type Job, type Part, type RivalId, type Save, type Slot } from './game';
 import { benchmark, type Distance, type Run } from './simulation';
@@ -79,10 +79,9 @@ function garage(s: Save) {
   return `<div class="split">
     <article class="bay panel">
       <div class="studio">
-        ${workshop}
+        ${garagePhoto(id)}
         <div class="title"><small>${m.year} &nbsp; / &nbsp; ${trim[id]} &nbsp; / &nbsp; ${m.drive}</small><h2>${m.name}</h2></div>
         <div class="readout"><b>${build.powerPs} <small>PS</small></b><b>${build.weightKg} <small>kg</small></b><b>${build.grip} <small>grip</small></b></div>
-        ${parked(id)}
       </div>
       <div class="installed"><div class="setup-heading"><small>Current setup</small><button data-view="tuning">Edit setup &nbsp; ›</button></div>
         <div class="parts">${slots(id).map(slot=>`<div><small>${slotName[slot]}</small><b>${partName(fitted[slot])}</b></div>`).join('')}</div>

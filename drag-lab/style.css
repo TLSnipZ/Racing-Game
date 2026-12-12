@@ -346,21 +346,16 @@ nav { border-block:1px solid var(--line); margin-bottom:var(--gap); gap:var(--pa
 .split { display:grid; grid-template-columns: minmax(0,2.1fr) minmax(328px,1fr); gap:var(--gap) }
 .bay { overflow:hidden; background:linear-gradient(120deg,#1d2732,#141c26); display:flex; flex-direction:column }
 .studio { display:grid; overflow:hidden; position:relative; align-items:end; isolation:isolate }
-.bay .studio { min-height:320px; aspect-ratio:2.08; width:100%; flex:auto; padding:0 6% 6.5% }
-.workshop { position:absolute; inset:0; width:100%; height:100%; z-index:-2; fill:initial; stroke:none }
+.bay .studio { min-height:320px; aspect-ratio:1.93; width:100%; flex:auto; background:#0b0e12 }
+.workshop { position:absolute; left:0; top:50%; transform:translateY(-42%); width:100%; z-index:-2; mask-image:linear-gradient(transparent,black 10% 94%,transparent) }
 .studio::before {
   content:''; position:absolute; inset:0; z-index:-1;
   background:linear-gradient(#080e17ed,transparent 36%),linear-gradient(90deg,#090f19a6,transparent 36% 75%,#09101a6e);
 }
-.profile { display:block; position:relative; width:100%; aspect-ratio:1000/360 }
+.profile { display:block; position:relative; width:100%; aspect-ratio:3 }
 .profile img { display:block; width:100%; pointer-events:none }
-.profile img+img { position:absolute }
+.profile.alternate { filter:grayscale(1) brightness(1.23) }
 .studio .profile { filter:drop-shadow(0 6px 5px #000b); margin-inline:auto }
-.bay .profile { position:absolute; width:88%; left:6%; bottom:14% }
-.bay .profile::before {
-  content:''; position:absolute; left:2%; bottom:-3%; width:96%; height:15%;
-  background:radial-gradient(ellipse,#02050ad9 52%,transparent 73%); z-index:-1;
-}
 .title { position:absolute; top:5%; left:4%; display:block; text-shadow:0 2px 6px #030607 }
 #home .title small, #home .event-label small:first-child, #home .setup-heading small, .goal b,
 #home .shop>small, #home .quote>small, #home .contract>small { color:var(--accent) }
@@ -475,7 +470,7 @@ form { margin-top:16px }
   .caption { padding:7% 7% 7% 2% }
   .take { padding-top:7px; margin-top:8px }
   .bay .studio { aspect-ratio:1.72; padding:0 }
-  .bay .profile { width:92%; left:4%; bottom:15% }
+  .workshop { width:92%; left:4%; top:13%; transform:none; mask-image:linear-gradient(transparent,black 15% 92%,transparent), linear-gradient(90deg,transparent,black 5% 95%,transparent); mask-composite:intersect }
   .bay .title h2 { font-size:clamp(23px,6.8vw,32px) }
   .setup .opponent { padding:7px 0 }
   #home.has-save .profiles { min-height:32px }

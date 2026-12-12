@@ -1,3 +1,4 @@
+import { landscapeReady } from './foundry';
 import { createScene } from './scene';
 import { createAudio } from './audio';
 import { closeRace, shot } from './presentation';
@@ -224,7 +225,7 @@ document.addEventListener('freeze', interrupt);
 document.addEventListener('visibilitychange', () => { if (document.hidden) interrupt(); });
 el('leave').onclick = leave;
 new ResizeObserver(render).observe(document.querySelector('canvas')!);
-ready.then(render);
+Promise.all([ready,landscapeReady]).then(render);
 init((distance, rival) => {
   length = distance;
   against = rival;

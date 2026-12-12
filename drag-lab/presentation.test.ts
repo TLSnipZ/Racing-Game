@@ -91,3 +91,32 @@ it('displays forward wheel motion at every refresh rate without spoke aliasing',
     }
   }
 });
+
+it('anchors Foundry to the projected start and finish throughout the run and coast', () => {
+  for (const w of [214,652]) {
+    const run = foundry();
+    const frame = (ms: number) => project(shot(run,undefined,ms),w,201);
+    const grid = frame(0);
+    expect(grid.camera).toBeCloseTo(0);
+    run.press(0);
+    let at = 0;
+    let last = 0;
+    while (run.player.finishMs===null && at<20000) {
+      at+=5;
+      run.advance(at);
+      if (edges.includes(at)) run.press(at);
+      const f=frame(at);
+      expect(f.start+f.camera).toBeCloseTo(grid.start);
+      expect(f.beam+f.camera).toBeCloseTo(grid.beam);
+      expect(f.camera).toBeGreaterThanOrEqual(last-1e-8);
+      if (at<=2600) expect(f.camera).toBeCloseTo(0);
+      last=f.camera;
+    }
+    const outro=closeRace(run,at)!;
+    const coast = (ms: number) => project(shot(run,outro,at+480+ms),w,201);
+    expect(coast(0).camera).toBeGreaterThan(last);
+    expect(coast(100).camera-coast(0).camera).toBeGreaterThan(coast(1300).camera-coast(1200).camera);
+    expect(coast(COAST_MS).camera).toBe(coast(5000).camera);
+    expect(coast(COAST_MS).beam+coast(COAST_MS).camera).toBeCloseTo(grid.beam);
+  }
+});

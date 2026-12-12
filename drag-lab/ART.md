@@ -1,34 +1,42 @@
-# Fahrzeugzeichnungen · DRAG-005
+# DRAG-005B · Fahrzeug- und Streckengrafik
 
-## Herkunft und Nutzung
+## Herkunft
 
-Die SVG-Seitenansichten sind eigens für diesen Prototyp mit Vektorpfaden, Verläufen und geometrischen Details in `drag-lab/cars.ts` und `drag-lab/akari.ts` erstellt. Dachlinien, Scheiben, Scheinwerfer, Schürzen, Spiegel, Flügel, Felgen und Bremsen sind dort als editierbare Formen definiert. Es wurden keine fremden Bilder, Herstellerfotos, Logos, Spieldaten oder 3D-Modelle als Grafikquellen verwendet. Die Vergleichstafel ist eine Browserdarstellung derselben Formen.
+Die beiden freigegebenen PNGs des Akari RZ-T aus DRAG-005A liegen bytegleich in `drag-lab/art`. Die erste Datei ist die Dreiviertelansicht, die zweite das Seitenprofil.
 
-Fiktive Namen, Fahrzeug-IDs und Fahrzeugdaten stammen aus dem bestehenden KAGEHAMA-Projekt, insbesondere `src/data/starters.ts`. Die vorhandenen Rechte an diesen Projektinhalten bleiben beim jeweiligen Rechteinhaber. Für die neuen Fahrzeugzeichnungen sind keine externen Asset-Lizenzen oder Quellenhinweise erforderlich. Die editierbaren Quellen und SVG-Exporte werden für die Nutzung und Weiterbearbeitung im Projekt mitgeliefert. Diese Dokumentation legt keine Lizenz für das übrige Repository fest.
+| Original | Datei im Repo | SHA-256 |
+|---|---|---|
+| RZ-T-Garage.png | rz-t-bay.png | `c988aab8ad1226d65d9639ec3343f3bbde87bd9bf0b327d14181335df6bc733e` |
+| RZ-T-Profil.png | rz-t.png | `ca7e8e03dbae479329a78a20944ea926e8bfd4ba5bb46d4712006b87475beae4` |
 
-## Akari RZ-T als Referenz
+Pico und Tora sind eigens mit der OpenAI-Bildgenerierung entworfene, fiktive Autos. Als Referenz für Werkstatt, Licht, Kamerawinkel und Finish diente die Garagenansicht aus DRAG-005A. Die beiden neuen Garagenbilder dienten jeweils als Vorlage für das zugehörige freigestellte Seitenprofil. Skyline, Werkhallen und Asphalt sind drei getrennt generierte Motive. Die neuen Bilder wurden in Originalauflösung als WebP mit Qualität 95 kodiert. Es wurden keine fremden Spielmodelle, Herstelleraufnahmen oder realen Markenlogos als Assets eingesetzt. Die Bilder sind zweidimensionale Renderstudien. Einzelne Details und Reflexionen können zwischen den Perspektiven abweichen.
 
-Die Silhouette orientiert sich am R34 über das Verhältnis von Radstand und Gesamtlänge, das kurze, fast waagerechte Heck mit hohem Flügel, die breite hintere Säule und die geradlinige Haube. Von der hinteren Stoßfängerkante bei x = 12 bis zur Vorderkante bei x = 988 beträgt der Radstand rund 58 % der Länge. In DRAG-004 waren es rund 61 %. Die Hinterachse liegt jetzt bei x = 226 statt 192. Das Dach erreicht etwa y = 59. Die Fahrzeughöhe liegt damit bei rund 30 % der Länge. Die Zeichnung ist eine eigene Interpretation. Sie wurde direkt in SVG konstruiert, ohne importierte Bilder, externe Vorlagen oder Markenembleme.
+Die fiktiven Namen und Fahrzeugdaten stammen aus dem KAGEHAMA-Katalog. Dessen bestehende Rechte bleiben unberührt. Für die neu erzeugten Bilder gelten die Nutzungsbedingungen des verwendeten OpenAI-Dienstes. Es werden keine Exklusivrechte oder Markenfreigaben zugesichert. Die Schriftlizenz steht in FONT-LICENSE.txt.
 
-Lack, Glasebenen, Karosseriefugen, Akari-Zeichen, Lufteinlässe, dreiteilige Scheinwerfereinsätze, geteiltes Leuchtband am Heck und Sechsspeichenrad kommen aus `akari.ts`. Die Bremsscheibe mit orangefarbenem Sattel bleibt fest. Der Radradius und die Speichenzahl bleiben wie in DRAG-004, damit die Radbewegung gleich bleibt. Die anderen beiden Fahrzeugzeichnungen sind unverändert. Vektoren und Licht der Werkstatt in `workshop.ts` sind ebenfalls Eigenarbeit. Der verwendete Schrift-Ausschnitt aus Open Sans Condensed Bold ist in `FONT-LICENSE.txt` dokumentiert.
+## Anker
 
-## Koordinaten und Ebenen
+Alle Profile sind 2172 × 724 Pixel groß und zeigen nach rechts. Koordinaten ab links oben, X der Nase an der rechten Außenkante. Die Länge in der letzten Spalte gilt für die eigene Spur auf Foundry bei 1366 × 800 und 100 % Zoom.
 
-Die positive X-Richtung zeigt nach rechts. Der Ursprung liegt links oben in einer transparenten Zeichenfläche mit 1000 × 360 Einheiten. Alle Reifen berühren die lokale Bodenlinie bei Y = 354. Die Spur bestimmt nur Größe und Position. Beide Fahrzeuge bleiben in derselben Seitenperspektive.
+| ID | Radmitten X | Nabe Y | Radius des Felgenausschnitts | Boden Y | Nase X | Länge |
+|---|---|---:|---:|---:|---:|---:|
+| rz-t | 502 / 1689 | 531 | 124 | 682 | 2090 | 248 px |
+| pico-rs | 434 / 1604 | 560 | 123 | 709 | 2028 | 217 px |
+| tora-85 | 479 / 1647 | 510 | 145 | 687 | 2126 | 231 px |
 
-| ID | Gestaltung | Hinterrad (X, Y) | Vorderrad (X, Y) | Radius | Radstand | Frontanker X |
-|---|---|---|---|---:|---:|---:|
-| pico-rs | Gelber Sporthatch, kurze Überhänge, Dachspoiler | 238, 286 | 773, 286 | 68 | 535 | 932 |
-| tora-85 | Türkises Hecktriebler-Coupé, Klapplicht, schwarze Schweller | 209, 284 | 761, 284 | 70 | 552 | 969 |
-| rz-t | Blaues Turbo-GT-Coupé, kantige Kotflügel, hoher Flügel | 226, 280 | 790, 280 | 74 | 564 | 988 |
+`cars.ts` hält nur Grafikdaten. `sprites.ts` verankert die Silhouette an Nase und Reifenkontakt, schneidet beide Felgen im Speicher aus und setzt sie drehbar über feste Bremsscheiben und Sättel. Die Karosserie enthält die äußeren Reifenflanken. Die Öffnungen zwischen den Speichen entstehen über eine Helligkeitsmaske. Die obere Spur bleibt perspektivisch kleiner. Bei gleichem Modell bekommt nur der Rivale eine entsättigte Karosserie.
 
-Pro ID gibt es eine transparente Karosserie `*-body.svg` mit Radkästen und Bremsen sowie eine separate Felge mit Reifen `*-wheel.svg`. Das Rad wird zweimal an den angegebenen Punkten platziert. Seine lokale Mitte ist (0, 0), der native Radius beträgt 75. Im Rennen rotiert nur die Radgrafik entsprechend Weg und Radius. Bei identischen Modellen fährt der Rivale in Silber.
+## Foundry
 
-Die Garage kombiniert die Ebenen über `parked()`. Im Rennen setzt `sprites.ts` die gleichen Ebenen über Canvas zusammen. `scene.ts` zeichnet Schatten und Licht auf der Strecke. `board.mjs` erzeugt die Tafel mit einem 259 px breiten Rahmen für die typische Desktop-Renngröße und einem 980 px breiten Rahmen für die Detailansicht. Die tatsächliche Größe im Rennen hängt von Display und Spur ab.
+`foundry.ts` zeichnet die Ebenen beim Laden in separate Canvas-Puffer. Jeder Versatz folgt der Kamera aus `project`. Die Differenz von ursprünglicher und aktueller X-Position der Startlinie ergibt die zurückgelegte Kamerastrecke in Bildkoordinaten. So gilt die gleiche Abbildung bei gestauchtem Rennabstand, beim Überqueren der Messlinie und im Ausrollen.
 
-## Ein weiteres Auto ergänzen
+| Ebene | Faktor |
+|---|---:|
+| Himmel und Skyline | 0,018 |
+| Hallen, Rohrbrücken und Türme | 0,28 |
+| Zaun, Leuchten und hintere Planke | 0,64 |
+| Asphalt und Fahrbahnmarkierungen | 1,00 |
+| Vordere Leitplanke und Reflektoren | 1,36 |
 
-1. Eine eindeutige ID mit definierten Fahrzeugdaten wählen. Bei abweichenden Antriebs- oder Leistungswerten ein lokales Lab-Profil in `game.ts` anlegen. Bestehende Katalog-IDs und Live-Daten unverändert lassen.
-2. In `cars.ts` die Achsen, Front, Radius, Felgen und Farben in `profiles` eintragen. Im passenden Eintrag von `bodies` Karosserie, Fensterflächen, Türfugen, Säulen, Anbauteile, Spiegel und Griff zeichnen. Sämtliche Maße beziehen sich auf dieselbe Zeichenfläche.
-3. In `game.ts` Modellzuordnung, Grundwerte und erlaubte Teile prüfen. Die Anzeige in `lab.ts` und die Bezeichnung in `board.mjs` ergänzen. Das Lab leitet die Fahrzeugliste aus den Profilen ab.
-4. `npm run drag:build` ausführen. In der Vergleichstafel Radkästen, Bodenkontakt, Fenster, Konturen und Lesbarkeit beider Größen prüfen. Im Rennen beide Spuren und rollende Räder kontrollieren. Danach `npm run drag:test` und `npm run drag:e2e` ausführen.
+Die Ränder von Himmel und Asphalt sind gespiegelt, die Hallen haben außen transparenten Abstand. Nur der gemeinsame Texturursprung wird auf physische Pixel gerundet. Die Messlinie bleibt auf der unveränderten Projektion. Bei reduzierter Bewegung ruhen die Texturen, Markierungen und Messlinien laufen weiterhin mit der Strecke. Mill Straight und Dockyard verwenden ihren bisherigen Streckenrenderer.
+
+Weitere Autos benötigen eine Garagenansicht und ein Seitenprofil, einen Ankersatz in `cars.ts` und die Zuordnung in `sprites.ts`. Die Farben der Bremssättel und die Speichenmaske am Original prüfen. Tafel und Fuhrparktest ergänzen. Die Fahrwerte bleiben im Fahrzeugkatalog.
