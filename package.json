@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "drag:dev": "vite drag-lab",
     "drag:build": "tsc -p drag-lab && node drag-lab/build.mjs",
-    "drag:test": "vitest run drag-lab/simulation.test.ts",
+    "drag:test": "vitest run drag-lab/simulation.test.ts drag-lab/game.test.ts",
     "drag:e2e": "playwright test -c drag-lab/playwright.config.ts"
   },
   "dependencies": {

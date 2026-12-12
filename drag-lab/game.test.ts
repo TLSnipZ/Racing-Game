@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+import { createPlayerVehicle } from '../src/domain/game';
+import { getVehicleRaceBuild } from '../src/domain/racing';
+import { carIds } from './cars';
+import { collect, crew, finish, fit, makeRun, production, select, setup, start, type Save, type RivalId } from './game';
+import { benchmark, GREEN_MS, rpm, type Distance } from './simulation';
+import { KEY, read, write } from './storage';
+
+function race(s: Save, distance: Distance, against: RivalId = 'nori', reaction = 200) {
+  const run = makeRun(s, distance, against);
+  run.press(0);
+  for (let t = 5; run.active && t < 34000; t += 5) {
+    run.advance(t);
+    if (t === GREEN_MS + reaction || (rpm(run.player) >= 6500 && run.player.gear < 5)) run.press(t);
+  }
+  return run;
+}
+
+describe.each(carIds)('%s', id => {
+  it('uses the game stock build and can beat Nori without another vehicle', () => {
+    const s = start(id);
+    expect(setup(id, {}).build).toEqual(getVehicleRaceBuild(createPlayerVehicle(id, 'lab-test')));
+    for (const distance of [201,402] as const) {
+      const result = finish(s, race(s, distance), 'nori', 1);
+      expect(collect(result, 1).nori).toBe(true);
+    }
+    if (id !== 'rz-t') expect(() => fit({ ...s, cash: 50000 }, 'boost', 'boost')).toThrow('Incompatible');
+  });
+  it('benefits from short gears on 201 m and long on 402 m, with or without tires', () => {
+    for (const tires of [undefined, 'street', 'slick'] as const) {
+      const { build } = setup(id, { tires });
+      expect(benchmark(build,'short',201)).toBeLessThan(benchmark(build,'long',201));
+      expect(benchmark(build,'long',402)).toBeLessThan(benchmark(build,'short',402));
+      expect(benchmark(build,'long',402)).toBeLessThan(benchmark(build,'stock',402));
+    }
+  });
+  it('can beat the boss with earned upgrades', () => {
+    const s = fit(fit({ ...start(id), cash: 28000, nori: true }, 'tires','slick'), 'ratio','long');
+    expect(collect(finish(s, race(s,402,'rin',100),'rin',1),1).rin).toBe(true);
+  });
+});
+
+it('keeps test yen and parts per car, charges once, allows stock and rejects failed purchases', () => {
+  const s = start('rz-t');
+  expect(() => fit(s,'tires','street')).toThrow('Not enough');
+  expect(() => select(s,'pico-rs')).toThrow('Not enough');
+  expect(() => crew(s,100)).toThrow('Beat Nori');
+  expect(() => makeRun(s,402,'rin')).toThrow('Beat Nori');
+  expect(s).toEqual(start('rz-t'));
+  const boosted = fit({ ...s, cash: 55000 }, 'boost','boost');
+  expect(setup('rz-t',boosted.garage['rz-t']!.fitted).build).toMatchObject({ powerPs:189, weightKg:1188 });
+  const hatch = select(boosted,'pico-rs');
+  expect(hatch.cash).toBe(0);
+  expect(hatch.garage['pico-rs']!.fitted).toEqual({});
+  const back = select(hatch,'rz-t');
+  expect(fit(fit(back,'boost'),'boost','boost')).toEqual(back);
+});
+
+it('rejects premature and duplicate results, including after reload', () => {
+  const s = start('rz-t');
+  const run = race(s,402,'nori',950);
+  expect(() => finish(s, makeRun(s,402,'nori'),'nori',1)).toThrow();
+  const due = finish(s,run,'nori',1);
+  expect(() => finish(due,run,'nori',1)).toThrow();
+  const paid = collect(JSON.parse(JSON.stringify(due)),1);
+  expect(paid).toMatchObject({ cash:7000, nori:false });
+  expect(() => collect(JSON.parse(JSON.stringify(paid)),1)).toThrow();
+  expect(() => finish(paid,run,'nori',1)).toThrow();
+});
+
+it('preserves partial orders, caps at eight hours, ignores rollback and never unlocks the boss by idling', () => {
+  const s = crew({ ...start('pico-rs'), nori:true }, 50000);
+  expect(() => crew(s,49999)).toThrow();
+  expect(() => crew({ ...s, seen:120000 },110000)).toThrow();
+  expect(production(s,79999).amountYen).toBe(0);
+  const once = crew(s,95000);
+  expect(once).toMatchObject({ cash:300, crewStart:80000 });
+  expect(() => crew(once,95000)).toThrow();
+  expect(production(once,110000).amountYen).toBe(300);
+  const day = 86400000;
+  const full = crew(once,day);
+  expect(full).toMatchObject({ cash:288300, crewStart:day, rin:false });
+  expect(() => crew(full,day)).toThrow();
+  expect(production(full,day + 30000).amountYen).toBe(300);
+  expect(race(full,201).phase).toBe('finished');
+});
+
+it('refuses stale writes, corrupt data and unsupported versions without overwriting', () => {
+  const data = new Map<string,string>();
+  const storage = {
+    getItem: (key:string) => data.get(key) ?? null,
+    setItem: (key:string, value:string) => data.set(key, value),
+  } as unknown as Storage;
+  const initial = write(storage,null,start('rz-t'),1000);
+  expect(read(storage)).toEqual(initial);
+  const due = write(storage,initial,finish(initial,race(initial,402),'nori',1),1050);
+  const paid = write(storage,due,collect(due,1),1080);
+  expect(() => write(storage,due,collect(due,1),1100)).toThrow('changed');
+  expect(read(storage)).toEqual(paid);
+  for (const raw of ['{', JSON.stringify({...paid,version:2}), JSON.stringify({...paid,cash:-5})]) {
+    data.set(KEY,raw);
+    expect(() => read(storage)).toThrow();
+    expect(data.get(KEY)).toBe(raw);
+  }
+});

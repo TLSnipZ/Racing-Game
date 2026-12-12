@@ -1,5 +1,6 @@
-import { coupe } from './cars';
-import { DISTANCE, type Run } from './simulation';
+import { drawCar } from './sprites';
+import type { CarId } from './cars';
+import { type Run } from './simulation';
 
 type Pen = CanvasRenderingContext2D;
 const height = 270;
@@ -123,7 +124,8 @@ export function createScene(canvas: HTMLCanvasElement) {
   const c = canvas.getContext('2d')!;
   let w = 0;
   let sky: HTMLCanvasElement;
-  return (run: Run) => {
+  return (run: Run, playerId: CarId, rivalId: CarId) => {
+    if (!canvas.clientHeight) return;
     const width = Math.round(height * canvas.clientWidth / canvas.clientHeight);
     if (width !== w) {
       w = width;
@@ -174,7 +176,7 @@ export function createScene(canvas: HTMLCanvasElement) {
     }
     stripe('#c27b85', 255, 2);
     stripe('#a76a84', 259, 1);
-    for (const line of [0, DISTANCE]) {
+    for (const line of [0, run.distance]) {
       const x = anchor + line * 25 * scale - road;
       if (x < -15 || x > w) continue;
       for (let i = 0; i < 24; i++) {
@@ -186,9 +188,9 @@ export function createScene(canvas: HTMLCanvasElement) {
     const rivalX = Math.max(111 * scale, Math.min(w - 12, anchor + gap));
     for (const [car, x, y, size] of [[rival, rivalX, 196, scale * 0.82], [player, anchor, 250, scale]] as const) {
       c.save();
-      c.translate(x - 128 * size, y - 41 * size);
+      c.translate(x, y);
       c.scale(size, size);
-      coupe(c, car === player, car.distance);
+      drawCar(c, car === player ? playerId : rivalId, car.distance, car === rival && playerId === rivalId);
       c.restore();
     }
   };

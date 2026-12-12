@@ -1,0 +1,123 @@
+import { STARTER_CARS } from '../src/data/starters';
+import { findPart } from '../src/data/parts';
+import { findBusiness } from '../src/data/businesses';
+import { getBusinessProduction, isEmpireTime } from '../src/domain/empireProduction';
+import type { RaceBuild } from '../src/domain/racingTypes';
+import { carIds, type CarId } from './cars';
+import { PLAYER, RIVAL, Run, type Distance, type Ratio } from './simulation';
+
+export const models = Object.fromEntries(carIds.map(id => [id, STARTER_CARS.find(car => car.id === id)!])) as
+  Record<CarId, typeof STARTER_CARS[number]>;
+export const rivals = {
+  nori: { ...RIVAL, catalogId: 'tora-85' as const },
+  rin: { name: 'Rin', catalogId: 'rz-t' as const, vehicleName: PLAYER.vehicleName,
+    build: { ...PLAYER.build, powerPs: 165, grip: 56 } },
+};
+export type RivalId = keyof typeof rivals;
+export const job = findBusiness('ward-detail')!;
+const tires = findPart('aoba-street-tires')!;
+const slicks = findPart('senka-semi-slicks')!;
+const turbo = findPart('kurogane-response-turbo')!;
+export const parts = {
+  street: { slot: 'tires', name: tires.name, price: tires.priceYen, detail: '+8 grip' },
+  slick: { slot: 'tires', name: slicks.name, price: slicks.priceYen, detail: '+17 grip' },
+  short: { slot: 'ratio', name: 'Short final drive', price: 6000, detail: 'More pull off the line' },
+  long: { slot: 'ratio', name: 'Long final drive', price: 6000, detail: 'More pull at speed' },
+  boost: { slot: 'boost', name: 'Response boost', price: turbo.priceYen, detail: '+22% power · +8 kg' },
+} as const;
+export type Part = keyof typeof parts;
+export type Slot = typeof parts[Part]['slot'];
+export type GarageCar = { owned: Part[]; fitted: Partial<Record<Slot, Part>> };
+export const slots = (id: CarId): Slot[] => id === 'rz-t' ? ['tires','ratio','boost'] : ['tires','ratio'];
+export const options = (slot: Slot) => (Object.keys(parts) as Part[]).filter(key => parts[key].slot === slot);
+
+export type Slip = {
+  id: number; car: CarId; distance: Distance; against: RivalId;
+  total: number; rival: number; claimed: boolean;
+};
+export type Save = {
+  version: 1; active: CarId; garage: Partial<Record<CarId, GarageCar>>;
+  cash: number; nori: boolean; rin: boolean; last: Slip | null;
+  crewStart: number | null; seen: number;
+};
+
+export function start(id: CarId): Save {
+  return { version: 1, active: id, garage: { [id]: { owned: [], fitted: {} } },
+    cash: 0, nori: false, rin: false, last: null, crewStart: null, seen: 0 };
+}
+export function select(s: Save, id: CarId): Save {
+  const price = s.garage[id] ? 0 : models[id].priceYen;
+  if (s.cash < price) throw new Error('Not enough test yen. The strip is free.');
+  return { ...s, active: id, cash: s.cash - price,
+    garage: { ...s.garage, [id]: s.garage[id] ?? { owned: [], fitted: {} } } };
+}
+
+export function fit(s: Save, slot: Slot, part?: Part): Save {
+  const car = s.garage[s.active]!;
+  if (!slots(s.active).includes(slot) || (part && parts[part].slot !== slot)) throw new Error('Incompatible part.');
+  const purchase = part && !car.owned.includes(part) ? part : undefined;
+  const price = purchase ? parts[purchase].price : 0;
+  if (s.cash < price) throw new Error('Not enough test yen. The strip is free.');
+  const fitted = { ...car.fitted };
+  if (part) fitted[slot] = part;
+  else delete fitted[slot];
+  const next = { fitted, owned: purchase ? [...car.owned, purchase] : car.owned };
+  return { ...s, cash: s.cash - price, garage: { ...s.garage, [s.active]: next } };
+}
+
+// The fixed stock ratings are checked against getVehicleRaceBuild in vitest.
+// Only catalog data and pure production math are imported by the browser.
+const ratings = {
+  'pico-rs': { grip: 48, handling: 62, braking: 45, reliability: 88 },
+  'tora-85': { grip: 50, handling: 66, braking: 47, reliability: 78 },
+  'rz-t': { grip: 51, handling: 52, braking: 49, reliability: 68 },
+};
+export function setup(id: CarId, fitted: GarageCar['fitted']) {
+  const car = models[id];
+  const rubber = fitted.tires === 'street' ? tires : fitted.tires === 'slick' ? slicks : null;
+  const boost = id === 'rz-t' && fitted.boost ? turbo.modifiers : {};
+  const build: RaceBuild = {
+    ...ratings[id], grip: ratings[id].grip + (rubber?.modifiers.grip ?? 0),
+    powerPs: Math.round(car.hp * (10000 + (boost.powerBps ?? 0)) / 10000),
+    weightKg: car.weightKg + (boost.weightKg ?? 0),
+    engineCondition: car.engineCondition, transmissionCondition: car.transmissionCondition,
+  };
+  const ratio: Ratio = fitted.ratio === 'short' || fitted.ratio === 'long' ? fitted.ratio : 'stock';
+  return { build, ratio };
+}
+
+export function makeRun(s: Save, distance: Distance, against: RivalId) {
+  if (against === 'rin' && !s.nori) throw new Error('Beat Nori first.');
+  const { build, ratio } = setup(s.active, s.garage[s.active]!.fitted);
+  return new Run(distance, build, ratio, rivals[against].build);
+}
+
+export const pending = (s: Save) => s.last && !s.last.claimed ? s.last : null;
+export const prize = (slip: Slip) => slip.total >= slip.rival ? 7000 : slip.against === 'nori' ? 10000 : 15000;
+export function finish(s: Save, run: Run, against: RivalId, id: number): Save {
+  if (run.phase !== 'finished' || pending(s) || id !== (s.last?.id ?? 0) + 1 ||
+      (against === 'rin' && !s.nori)) throw new Error('Invalid run.');
+  return { ...s, last: { id, car: s.active, distance: run.distance, against,
+    total: run.player.finishMs!, rival: run.rival.finishMs!, claimed: false } };
+}
+export function collect(s: Save, id: number): Save {
+  const slip = pending(s);
+  if (!slip || slip.id !== id) throw new Error('Result already collected.');
+  const next = { ...s, cash: s.cash + prize(slip), last: { ...slip, claimed: true } };
+  if (slip.total < slip.rival) next[slip.against] = true;
+  return next;
+}
+
+export function production(s: Save, now: number) {
+  const rollback = !isEmpireTime(now) || now < s.seen;
+  return getBusinessProduction({ id: job.id, level: 1, managerHired: true,
+    startedAtMs: s.crewStart, bankedYen: 0 }, rollback ? -1 : now);
+}
+export function crew(s: Save, now: number): Save {
+  if (!s.nori) throw new Error('Beat Nori on the strip to unlock this job.');
+  const row = production(s, now);
+  if (!isEmpireTime(now) || now < s.seen || row.clockError) throw new Error('Check device time.');
+  if (s.crewStart === null) return { ...s, crewStart: now, seen: now };
+  if (!row.amountYen) throw new Error('No completed orders.');
+  return { ...s, crewStart: row.nextAnchorMs, cash: s.cash + row.amountYen, seen: now };
+}

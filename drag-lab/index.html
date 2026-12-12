@@ -11,7 +11,9 @@
   <main>
     <header>
       <h1><i class="mark"></i>KAGEHAMA <span>Drag Lab</span></h1>
-      <div class="tools">
+      <div id="balance"></div>
+      <div class="tools" hidden>
+        <button id="leave">Garage</button>
         <button id="sound" aria-label="Sound" aria-pressed="false" title="Toggle sound">
           <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="muted" d="m16 10 5 5m0-5-5 5"/><path id="audible" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
         </button>
@@ -21,16 +23,19 @@
         </button>
       </div>
     </header>
-    <section class="cabinet" aria-label="Dockyard 402">
+    <div id="notice" role="alert" hidden></div>
+    <div id="home"></div>
+    <div id="strip" hidden>
+    <section class="cabinet" aria-label="Dockyard strip">
       <div class="scene">
-        <canvas aria-label="Side view of the two cars at Dockyard 402"></canvas>
+        <canvas aria-label="Side view of the two cars at Dockyard <span class="length">402</span>"></canvas>
         <div class="hud">
           <div class="lanes">
             <div class="you"><b>You</b><span id="starter"></span><div class="track"><i id="player"></i></div></div>
-            <div class="nori"><b>Nori</b><span id="opponent"></span><div class="track"><i id="rival"></i></div></div>
+            <div class="nori"><b id="driver">Nori</b><span id="opponent"></span><div class="track"><i id="rival"></i></div></div>
           </div>
           <div class="time"><strong id="clock">0.000</strong> s
-            <div><span id="distance">0</span> / 402 m</div>
+            <div><span id="distance">0</span> / <span class="length">402</span> m</div>
           </div>
         </div>
         <div id="signal" hidden>
@@ -39,7 +44,7 @@
         </div>
         <section id="result" hidden aria-live="polite">
           <div class="slip">
-            <small>Dockyard 402 &nbsp; / &nbsp; Time slip</small>
+            <small>Dockyard <span class="length">402</span> &nbsp; / &nbsp; Time slip</small>
             <h2 id="verdict"></h2>
             <p id="margin"></p>
             <table>
@@ -65,10 +70,15 @@
       </div>
     </section>
     <footer>
-      <strong><i></i> Dockyard 402</strong>
+      <strong><i></i> Dockyard <span class="length">402</span></strong>
       <span id="hint">Start the countdown, launch on green, then shift in the green zone.</span>
-      <span class="mode">Test run · No saves</span>
+      <span class="mode">Test save only</span>
     </footer>
+    </div>
+    <dialog id="wipe"><h2>Reset test save?</h2>
+      <p>This clears your Drag Lab cars, parts, test yen and crew progress on this device. Your main game is untouched.</p>
+      <form method="dialog"><button value="cancel">Cancel</button><button class="primary" value="erase">Reset test save</button></form>
+    </dialog>
   </main>
   <script type="module" src="./main.ts"></script>
 </body>

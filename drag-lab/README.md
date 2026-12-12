@@ -1,35 +1,58 @@
-# DRAG-001 · KAGEHAMA Drag Lab
+# DRAG-002 · KAGEHAMA Drag Lab
 
-Ein isolierter 402-m-Testlauf mit dem Akari RZ-T gegen Nori im Hoshino Tora 85. Die Oberfläche folgt der englischen Spielsprache. Basis ist `TLSnipZ/Racing-Game`, `main` bei `dffbf16`.
+Lokaler Teststand auf DRAG-001, Commit `8a95389`. Die Menüs verwenden die englische Spielsprache. Alle Preise und Erträge gelten ausschließlich im Drag Lab.
 
-## Starten
+## So startet Nico den Build
 
-Im fertigen Paket `index.html` in einem aktuellen Browser öffnen. Die Seite enthält alle Skripte, Stile und Grafiken. Falls der Browser lokale Dateien sperrt, im entpackten Ordner `python3 -m http.server 4174 --bind 127.0.0.1` starten und [das Lab](http://127.0.0.1:4174/) öffnen.
+ZIP vollständig entpacken. Im Ordner mit `index.html` ein Terminal öffnen und folgenden Befehl ausführen.
 
-Aus dem Repository mit Node 24 im Stammverzeichnis ausführen.
+```sh
+python3 -m http.server 4176 --bind 127.0.0.1
+```
+
+Unter Windows mit Python Launcher funktioniert auch `py -m http.server 4176 --bind 127.0.0.1`. Danach [Drag Lab öffnen](http://127.0.0.1:4176/). Der Server läuft lokal und endet mit Strg+C. Für den nächsten Test dasselbe Browserprofil und dieselbe Adresse verwenden. Die einzelne HTML-Datei enthält das ganze Spiel. Beim Doppelklick hängt die Verfügbarkeit des lokalen Speichers vom Browser ab.
+
+[Die Fahrzeugtafel](compare.html) zeigt die drei Seitenansichten klein und groß. Die SVG-Einzelteile liegen im Paket unter `art/`. [Grafikquellen und Erweiterung](ART.md).
+
+## Spieltest vom leeren Save bis zum ersten Auftrag
+
+1. **Akari RZ-T** wählen. Jedes der drei Autos ist als erster Wagen kostenlos. In **Tuning** die Street Sport Tires auswählen. Bei ¥0 muss der Kauf scheitern. Die Vorschau zeigt beide Referenzzeiten.
+2. **Garage → 201 m → Enter strip** wählen. Leertaste drücken oder **Start run** antippen. Bei drei grünen Lampen nochmals drücken. Für einen absichtlich langsamen ersten Lauf im ersten Gang bleiben. Nach dem Zieleinlauf zeigt die Karte beide Zeiten, Reaktion, Zwischenzeit, Fahrzeit, Geschwindigkeit und Schaltqualität. Für die Platzierung zählt die Gesamtzeit ab Grün.
+3. Vor **Collect** neu laden. Die Garage bietet das offene Ergebnis weiter an. Einmal abholen und neu laden. Erwartet werden ¥7.000 und kein zweiter Abholknopf.
+4. **Tuning → Street Sport Tires → Buy & fit** für ¥6.500. Es bleiben ¥500. Mit **Stock → Fit free** zurückwechseln und die gekauften Reifen erneut kostenlos montieren.
+5. **Garage → 402 m → Enter strip**. Bei Grün starten, im grünen Bereich zwischen 6.100 und 6.800 U/min viermal schalten. Vollgas ist automatisch. Nori fährt 16,115 s. Bei 0,200 s Reaktion und Schaltpunkten um 6.500 U/min schafft der RZ-T mit den Reifen 15,745 s. Der Nori-Sieg bringt insgesamt ¥10.000. **Collect** schaltet **Crew** und **Rin · Boss** frei. Bei Niederlage ist ein erneuter Versuch kostenlos.
+6. **Garage → Crew → Start job**. East Ward Detail arbeitet für ¥300 pro 30 Sekunden. Währenddessen bleibt das Auto verfügbar. Nach gut 30 Sekunden neu laden. In der Garage erscheint die Rückkehrübersicht. Einmal abholen und unmittelbar neu laden. Erwartet werden ¥10.800, sofern kein weiterer Lauf oder Kauf dazwischenliegt.
+7. **Rin · Boss** aktiv schlagen und das Ergebnis abholen. Erst dann erscheint **Dockyard champion**. Ein Sieg bringt ¥15.000. Die Crew kann nur Test-Yen verdienen. Weitere Autos lassen sich über die Fahrzeugreihe in der Garage kaufen und wechseln. Teile bleiben beim jeweiligen Fahrzeug.
+
+**R** oder der Kreispfeil setzt einen Versuch zurück. **Rematch** startet nach dem Abholen einen neuen Countdown. Rotstart, vier Sekunden ohne Start nach Grün, Fokusverlust oder mehr als eine Sekunde ohne Aktualisierung beenden den Versuch ohne Anspruch. **Reset test save** mit Bestätigung löscht ausschließlich den lokalen Lab-Schlüssel.
+
+## Zwei vergleichbare Abstimmungen
+
+Akari RZ-T mit Serienreifen und Serienladedruck. Beide Getriebeoptionen kosten je ¥6.000. Die Vorschau fährt dieselbe Simulation mit 200 ms Reaktion und einem Schaltbefehl beim ersten 5-ms-Schritt ab 6.500 U/min.
+
+| Übersetzung | 201 m gesamt | 402 m gesamt |
+|---|---:|---:|
+| Serie | 10,315 s | 15,865 s |
+| Short final drive | **10,180 s** | 16,000 s |
+| Long final drive | 10,335 s | **15,810 s** |
+
+Die kurze Übersetzung gibt bei geringer Geschwindigkeit mehr Zugkraft und erreicht früher den Begrenzer. Die lange Variante gewinnt bei höherem Tempo. Diese Kennlinien sind Testdaten in `simulation.ts`. Die Startampel, Schaltfenster und Schaltsperren aus DRAG-001 bleiben gleich. Die beiden Reifenoptionen und beide Übersetzungen passen auf alle drei Modelle. Nur der RZ-T kann den Ladedruck erhöhen.
+
+## Speicherung und Grenzen
+
+- Schlüssel `kagehama:drag-lab:v1` in localStorage. Tests verwenden einen isolierten Browserkontext und einen künstlichen Kontrollwert. Die Spielseite lädt ausschließlich lokale Daten und hat keinen Backend-Zugriff.
+- Ein beendeter Lauf speichert eine offene Ergebnisnummer. Abholen schreibt Zahlung, Freischaltung und Abholstatus zusammen. Nach einem Reload bleiben die Summenzeiten des offenen Laufs erhalten. Die detaillierte Zeitenkarte ist nur im aktuellen Lauf sichtbar.
+- Ein wiederholter Auftrag nutzt KAGEHAMAs reine Produktionsfunktion `getBusinessProduction` und die Konditionen von `ward-detail`. Maximal 960 Aufträge bzw. ¥288.000 stehen zur Abholung bereit. Nach Abholung zählt nur die Restzeit des offenen Auftrags weiter. Bei vollem Speicher startet die Zeit ab Abholung neu.
+- Bei einer Uhrzeit vor der gespeicherten Zeit ist die Crew-Abholung gesperrt. Dies ist ein lokaler Einzeltab-Prototyp mit Gerätezeit. Es gibt keinen Serverabgleich oder Schutz vor absichtlicher Save-Manipulation. Veraltete Schreibversuche werden gegen den zuletzt gelesenen Stand geprüft.
+- Der Test importiert die Starter, Teilewerte und Auftragsregeln aus dem Repository. Die Testkonten, festen Rivalen und Übersetzungen bleiben im Lab. Die Fahrzeugtests vergleichen alle drei Serienprofile mit `getVehicleRaceBuild`. Die Live-App, ihr Save und ihre Auszahlungen sind unberührt.
+
+## Aus dem Repository bauen und prüfen
+
+Node 24 im Stammverzeichnis verwenden. Der Build erzeugt `drag-lab/dist/index.html`, `compare.html` und sechs transparente SVGs. Für Entwicklung ist `npm run drag:dev` verfügbar.
 
 ```sh
 npm install --no-package-lock
 npm run drag:build
-```
-
-Der Build liegt unter `drag-lab/dist/index.html`. Für die Entwicklung startet `npm run drag:dev` das Lab mit Vite. Der normale Build bleibt in `dist/`.
-
-## Manuell prüfen
-
-1. **Start** · Leertaste drücken oder **Start run** antippen. Drei rote Lampen erscheinen nacheinander. Nach 2,4 Sekunden werden sie grün. Jetzt erneut drücken oder tippen. Das Auto beschleunigt selbstständig.
-2. **Schalten** · Bei **Shift!** jeweils einmal dieselbe Taste oder **Shift up** drücken. Das grüne Fenster reicht von 6.100 bis 6.800 U/min. Bis Gang 5 schalten. Ein perfekter Wechsel unterbricht den Antrieb für 120 ms, ein zu früher oder später für 380 ms.
-3. **Ziel** · Nach dem Zieleinlauf beider Wagen die Zeitenkarte vergleichen. Die 201-m-Zeit und die 402-m-Fahrzeit (ET) laufen ab dem Losfahren. Für den Sieg zählt die Gesamtzeit ab Grün inklusive Reaktion. Nori fährt immer 16,115 s. Bei Gleichstand erscheint **Dead heat**.
-4. **Rematch** · Mit der Leertaste oder **Rematch** direkt in einen neuen Countdown wechseln. Strecke, Uhr, Schaltungen und beide Wagen starten wieder bei null bzw. im ersten Gang. Diesmal ohne Schalten fahren. Das Auto bleibt bei 52 km/h im Begrenzer und Nori gewinnt.
-5. **Fehlstart** · Im Countdown noch bei Rot drücken. **False start** beendet den Versuch. Vier Sekunden ohne Eingabe ab Grün ergeben **Missed start**. Beide Fälle erlauben sofort ein Rematch.
-6. **Neustart und Unterbrechung** · Während der Fahrt **R** oder den Pfeil oben rechts drücken. Der Startbildschirm bleibt stehen. Erneut starten und den Tab wechseln. Zurück im Tab muss **Run interrupted** erscheinen. Auch Fokusverlust und mehr als eine Sekunde ohne Aktualisierung brechen den Versuch ab. Es gibt keine nachgeholte Fahrzeit.
-7. **Touch** · Dieselben Schritte auf einem Touchscreen oder mit Touch-Emulation im mobilen Browserformat wiederholen. Ein einzelner Tipp löst genau eine Aktion aus. Die Schaltfläche mit dem Lautsprecher schaltet den optionalen Motorton ein oder aus.
-
-## Automatisierte Prüfungen
-
-Im Stammverzeichnis nach dem Build ausführen.
-
-```sh
 npm run drag:test
 npx playwright install chromium
 npm run drag:e2e
@@ -37,14 +60,8 @@ npm test
 npm run build
 ```
 
-Ist Chromium bereits installiert, kann der Installationsschritt entfallen. Unter Linux beispielsweise `CHROMIUM_PATH=/usr/bin/chromium npm run drag:e2e` verwenden.
+Mit vorhandenem Chromium lässt sich der Installationsschritt überspringen, hier mit `CHROMIUM_PATH=/usr/bin/chromium npm run drag:e2e`.
 
-- Vitest spielt Eingaben bei 30, 60, 120 und 144 FPS sowie mit unregelmäßigen Abständen gegen eine 5-ms-Referenz ab. Es prüft auch den Gangwechsel während der Schaltsperre, Startgrenzen und Laufabbrüche.
-- Der Referenzlauf beginnt bei 0 ms. Leertaste bei 2600, 5040, 7520, 11220 und 17940 ms ergibt vier perfekte Schaltungen und 15,865 s. Mit Eingaben bei 2600, 5330, 8595 und 13590 ms gewinnt Nori gegen 16,155 s.
-- Playwright lädt ausschließlich die gebaute HTML-Datei in einen flüchtigen Chromium-Kontext. Tastatur und emulierte Touch-Eingaben durchlaufen denselben Referenzlauf, Rematch, Fehlstart, Neustart und Unterbrechung. Der Test blockiert zusätzliche HTTP-Anfragen, überwacht Storage-Zugriffe und prüft einen künstlichen Wert unter dem Save-Schlüssel.
-
-## Abgrenzung
-
-Die Simulation verwendet feste Schritte von 5 ms, ein vereinfachtes Leistungs- und Traktionsmodell und feste Schaltpunkte für Nori. Die Fahrzeugdaten sind lokale Testkopien vom Typ `RaceBuild`. Nur der Vertragstest vergleicht sie über `createPlayerVehicle`, `getVehicleRaceBuild` und `findRaceEvent` mit dem Serienfahrzeug und dem Rivalen aus Dockyard 402.
-
-Der Browser importiert keine Laufzeitmodule des Hauptspiels. Es gibt keine Anmeldung zu einem Live-Rennen, keine Speicherung, keine Gebühren, keine Auszahlungen und keine Änderungen an Fahrzeugen oder Fortschritt.
+- 23 Lab-Tests prüfen die ursprünglichen Eingabefolgen bei 30, 60, 120 und 144 FPS sowie unregelmäßigen Abständen, Neustart, Unterbrechung, Fahrzeugwerte, Teile, Freischaltungen, Zahlungen und Uhrgrenzen.
+- Vier Chromium-Tests prüfen Desktop und Touch-Emulation. Sie verwenden eine kontrollierte Uhr für reproduzierbare Eingaben, Reloads, zurückgestellte Zeit und mehrere simulierte Offline-Tage. Der Weg führt über den ersten Auftrag bis zum Boss, Fahrzeugwechsel und isolierten Reset.
+- Die 807 bisherigen Unit-Tests und der reguläre Produktionsbuild wurden zusätzlich ausgeführt. Die Testversion bleibt außerhalb des normalen Build-Verzeichnisses.

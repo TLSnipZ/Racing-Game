@@ -274,3 +274,151 @@ tr:last-child td { color: white; font-weight: bold }
   .slip { padding: 6px }
   footer { margin-top: 6px }
 }
+
+[hidden] { display: none !important }
+#balance { color: var(--green); font: bold 18px monospace; text-transform: uppercase }
+#home small, #home h3, .spec {
+  font: bold 11px/1.35 monospace;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: #b7bbcc;
+}
+#home p, dialog p { line-height: 1.5; font-size: 14px }
+#home button { font-size: 12px }
+#home button:disabled, #reset:disabled { filter: grayscale(1); opacity: .6; cursor: default }
+#home .primary, dialog .primary {
+  background: var(--accent);
+  border: none;
+  color: #180e10;
+  font: italic 1000 17px Arial;
+  letter-spacing: -.025em;
+  min-height: 50px;
+}
+#home button[aria-pressed=true] { border-color: var(--accent); background: #302027 }
+#home .intro { padding: clamp(18px, 4vw, 48px) 0 30px; border-top: 1px solid var(--line) }
+#home .intro small, #home .setup small, #home .shop small:first-child, #home .contract small:first-child { color: var(--accent) }
+.intro h2 { font-size: clamp(30px,5vw,62px); margin: 8px 0 }
+.lineup, .fleet { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px }
+.panel, .lineup button, .fleet button, dialog {
+  background: #171721;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.lineup button { display: block; padding: 0; text-align: left; letter-spacing: 0 }
+.lineup button:hover { border-color: var(--paint) }
+.studio {
+  background:
+    linear-gradient(transparent 79%, #ccdafa44 79.3%, #9493ac40 79.6%, #141522 98%),
+    radial-gradient(ellipse at 60% 78%, color-mix(in srgb,var(--paint) 18%, #373750), #1a1b29 80%);
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 230px;
+  padding: 0 4% 8%;
+  overflow: hidden;
+}
+.studio::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 12%,#f8f6ff08 12% 12.35%);
+  bottom: 21%;
+}
+.studio em {
+  position: absolute;
+  left: 6%;
+  top: 0;
+  color: #ffffff10;
+  font: italic 1000 clamp(80px,11vw,148px) Arial;
+  letter-spacing: -.085em;
+}
+.profile { display: block; position: relative; filter: drop-shadow(0 7px 4px #0009); width: 100%; aspect-ratio: 1000/360 }
+.profile img { display: block; width: 100%; pointer-events: none }
+.profile img+img { position: absolute }
+.caption { display: grid; padding: 7%; gap: 8px }
+#home .caption small, #home .title small { color: var(--paint) }
+.caption b { font: italic 1000 clamp(18px,2.1vw,28px) Arial; letter-spacing: -.04em }
+.take { padding-top: 18px; margin-top: 15px; border-top: 1px solid #fff2; display: flex; align-items: center; justify-content: space-between }
+.take i { font: 22px Arial; color: var(--paint) }
+.footnote, .readout, .pair, .due, .goal, nav, form { display: flex; align-items: center; gap: 10px }
+.footnote, .due { margin-top: 15px; justify-content: space-between }
+#home .footnote button { background: transparent; border: 0; color: var(--muted); font-size: 10px }
+nav { margin-bottom: 16px }
+nav button { min-width: 100px }
+.split { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px }
+.bay { display: grid; grid-template-rows: 1fr auto }
+.bay .studio { padding: 24px 6% 6%; gap: 20px; align-content: space-between }
+.title { z-index: 1 }
+.title h2 { font-size: clamp(26px,3vw,42px) }
+.readout { padding: 12px 5%; justify-content: space-between; font: bold 13px monospace; text-transform: uppercase }
+.readout button { color: var(--accent) }
+.setup, .shop, .quote, .contract { padding: clamp(16px,2.5vw,32px) }
+.setup, .quote, .contract { display: grid; gap: 12px }
+.pair button { flex: 1 }
+.goal, .due { padding: 16px; border: 1px solid var(--line); border-radius: 8px; margin: 14px 0; font-size: 14px }
+.goal b, .worse { color: var(--accent) !important }
+.goal span { margin-left: auto; font: bold 12px monospace; color: var(--muted) }
+.fleet button { text-align: left; padding-block: 10px }
+.fleet .profile { width: 40%; max-width: 124px }
+.fleet small { display: block; margin-top: 6px }
+.choices { display: grid; grid-template-columns: repeat(auto-fit,minmax(110px,1fr)); gap: 8px }
+.choices button { flex-direction: column; padding: 12px 4px; letter-spacing: 0 }
+#home h3 { margin: 24px 0 9px }
+#home .quote h3 { color: var(--cyan); margin: 0 }
+.quote table { margin: 0 }
+.quote .profile { width: 80%; margin: auto }
+.contract { max-width: 580px; margin: 24px auto }
+.rate { font-size: 32px; font-weight: bold; margin-top: 24px }
+progress { accent-color: var(--green); width: 100% }
+.better, #bank { color: var(--green) !important }
+#bank { margin-bottom: 12px; width: 100% }
+#notice {
+  position: sticky; top: 3px; z-index: 3; background: #451729; border: 1px solid #fc8866;
+  padding: 12px; margin: 8px 0; border-radius: 6px;
+}
+dialog { padding: 28px; width: min(440px,92vw) }
+dialog::backdrop { background: #080710b8 }
+form { margin-top: 16px }
+@media (max-width: 840px) {
+  .split { grid-template-columns: 1fr }
+  .lineup, .fleet { gap: 8px }
+  .studio { min-height: 170px }
+  .fleet button { flex-direction: column; text-align: center; padding-inline: 5px }
+  .fleet .profile { width: 95% }
+  .bay .profile { max-width: 550px; margin: auto }
+  .choices { grid-template-columns: repeat(auto-fit,minmax(90px,1fr)) }
+  .quote .profile { max-width: 260px }
+}
+@media (max-width: 720px) {
+  #balance { font-size: 13px }
+  #home button { font-size: 11px }
+  #home .intro { padding: 20px 4px 16px }
+  #home .intro p { font-size: 13px }
+  .lineup { grid-template-columns: 1fr }
+  .lineup button { display: grid; grid-template-columns: 52% 48%; gap: 0 }
+  .lineup .studio { align-self: stretch; min-height: 140px; padding: 0 4% 14% }
+  #home small, .spec { font-size: 10px; letter-spacing: .035em }
+  .caption { gap: 5px }
+  .take { margin-top: 0; padding-top: 3px }
+  .caption b { font-size: 16px }
+  nav button { flex: 1; min-width: 0 }
+  .readout { font-size: 11px; gap: 4px; padding: 6px 3% }
+  .readout button { padding: 6px }
+  .goal, .due { flex-wrap: wrap }
+  .goal span { margin-left: 0 }
+  .bay .studio { gap: 4px; padding: 15px 5% 7% }
+  .split { gap: 10px }
+  .setup, .quote { gap: 8px }
+  .setup h2 { font-size: 24px }
+  .setup p { font-size: 12px }
+  .quote .profile { display: none }
+  #home h3 { margin-top: 14px }
+  .tools button { padding-inline: 7px }
+  .tools { gap: 4px }
+  #strip .dash { gap: 7px }
+}
+@media (max-width: 440px) {
+  body:has(#strip:not([hidden])) h1 span { display: none }
+  #home .choices button { padding: 10px 3px; font-size: 10px }
+}

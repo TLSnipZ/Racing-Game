@@ -19,3 +19,4 @@ const page = (await readFile(root + '/index.html', 'utf8'))
 await mkdir(root + '/dist', { recursive: true });
 await writeFile(root + '/dist/index.html', page);
 console.log('Open drag-lab/dist/index.html');
+await import('./board.mjs');
