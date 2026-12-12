@@ -1,3 +1,4 @@
+import { workshop } from './workshop';
 import { carIds, parked, profiles, type CarId } from './cars';
 import { collect, crew, finish, fit, jobs, models, options, parts, pending, prize, production, rivals,
   courses, demoStart, industrialRival, select, setup, slots, start, stripFor, type Job, type Part, type RivalId, type Save, type Slot } from './game';
@@ -50,6 +51,7 @@ export function claim(id: number) {
 export function current() { return save!; }
 
 const trim = { 'pico-rs': 'Sport hatch', 'tora-85': 'Sport coupe', 'rz-t': 'Turbo GT' };
+const partName = (part?: Part) => part ? parts[part].name : 'Stock';
 const slotName = { tires: 'Tires', ratio: 'Final drive', boost: 'Boost' };
 const active = (yes: boolean) => yes ? 'aria-pressed="true"' : '';
 const nextGoal = (s: Save) => !s.nori ? 'Beat Nori to unlock the crew and boss run.' :
@@ -74,24 +76,29 @@ function garage(s: Save) {
   const { build } = setup(id, fitted);
   const rival = rivals[against];
   const course = courses[stripFor(against)];
-  const tips = distance === 201 ? 'Time the green light and try grippier tires.' : 'Compare short and long final drives in Tuning.';
   return `<div class="split">
-    <article class="bay panel" style="--paint:${profiles[id].color}">
-      <div class="studio"><div class="title"><small>${m.year} &nbsp; / &nbsp; ${trim[id]}</small><h2>${m.name}</h2></div>
-        ${parked(id)}</div>
-      <div class="readout"><b>${m.drive}</b><b>${build.powerPs} PS</b><b>${build.weightKg} kg</b><b>${build.grip} grip</b><button data-view="tuning">Tune ››</button></div>
+    <article class="bay panel">
+      <div class="studio">
+        ${workshop}
+        <div class="title"><small>${m.year} &nbsp; / &nbsp; ${trim[id]} &nbsp; / &nbsp; ${m.drive}</small><h2>${m.name}</h2></div>
+        <div class="readout"><b>${build.powerPs} <small>PS</small></b><b>${build.weightKg} <small>kg</small></b><b>${build.grip} <small>grip</small></b></div>
+        ${parked(id)}
+      </div>
+      <div class="installed"><div class="setup-heading"><small>Current setup</small><button data-view="tuning">Edit setup &nbsp; ›</button></div>
+        <div class="parts">${slots(id).map(slot=>`<div><small>${slotName[slot]}</small><b>${partName(fitted[slot])}</b></div>`).join('')}</div>
+      </div>
     </article>
     <article class="panel setup">
+      <div class="event-label"><small><i class="flag"></i> Next race</small><small>Free entry</small></div>
       ${s.rin ? `<div class="pair districts">
         <button data-district="dockyard" ${active(!industrial())}>Dockyard</button>
         <button data-district="ironworks" ${active(industrial())}>Ironworks</button></div>` : ''}
-      <small>Free entry &nbsp; / &nbsp; ${industrial() ? course.note : 'Dockyard'}</small>
-      <h2>${industrial() ? course.name : 'Test strip'}</h2>
+      <div><h2>${industrial() ? course.name : 'Test strip'}</h2><p>${industrial() ? course.note : 'Dockyard · Standard asphalt'}</p></div>
       <div class="pair">${([201,402] as const).map(d => `<button data-length="${d}" ${active(d === distance)}>${d} m${industrial() && s[industrialRival(d)] ? ' · Won' : ''}</button>`).join('')}</div>
-      ${industrial() ? `<p class="track-tip">${tips}</p>` : `<div class="pair"><button data-rival="nori" ${active(against === 'nori')}>Nori</button>
+      ${industrial() ? '' : `<div class="pair"><button data-rival="nori" ${active(against === 'nori')}>Nori</button>
         ${s.nori ? `<button data-rival="rin" ${active(against === 'rin')}>Rin · Boss</button>` : ''}</div>`}
-      <p>${industrial() ? rival.name+' · ' : 'vs. '}${rival.vehicleName} · ${rival.build.powerPs} PS</p>
-      <p>Finish ${yen(7000)} &nbsp; / &nbsp; Win ${yen(against === 'nori' ? 10000 : 15000)}</p>
+      <div class="opponent">${parked(rival.catalogId,rival.catalogId===id)}<div><small>vs. ${rival.name} · ${rival.build.powerPs} PS</small><b>${rival.vehicleName}</b></div></div>
+      <div class="purse"><span>Finish <b>${yen(7000)}</b></span><span>Win <b>${yen(against === 'nori' ? 10000 : 15000)}</b></span></div>
       <button class="primary" id="race" ${pending(s) ? 'disabled' : ''}>Enter strip &nbsp; ››</button>
     </article></div>
     <div class="goal"><b>${s.rin ? '03' : s.nori ? '02' : '01'}</b> ${nextGoal(s)}
@@ -105,25 +112,29 @@ function tuning(s: Save) {
   const cost = preview?.part && !car.owned.includes(preview.part) ? parts[preview.part].price : 0;
   const current = setup(s.active, car.fitted);
   const next = preview ? setup(s.active, { ...car.fitted, [preview.slot]: preview.part }) : current;
-  return `<div class="split"><article class="panel shop"><small>${models[s.active].name} &nbsp; / &nbsp; Workshop</small>
+  const changed = preview && car.fitted[preview.slot] !== preview.part ? preview : null;
+  const from = preview && partName(car.fitted[preview.slot]);
+  const to = preview && partName(preview.part);
+  return `<div class="split tuning"><article class="panel shop"><small>${models[s.active].name} &nbsp; / &nbsp; Workshop</small>
     <h2>Tuning</h2>${slots(s.active).map(slot => `<h3>${slotName[slot]}</h3>
       <div class="choices">${[undefined, ...options(slot)].map(part => {
         const fitted = part === car.fitted[slot];
         const price = !part || car.owned.includes(part) ? 'Owned' : yen(parts[part].price);
-        return `<button data-slot="${slot}" data-part="${part ?? ''}" ${active(preview?.slot === slot ? preview.part === part : fitted)}>
-          ${part ? parts[part].name : 'Stock'}<small>${fitted ? 'Fitted' : price}</small></button>`;
+        return `<button data-slot="${slot}" data-part="${part ?? ''}" class="${fitted ? 'fitted' : ''}" ${active(preview?.slot === slot && preview.part === part)}>
+          ${partName(part)}<small>${fitted ? '✓ Fitted' : preview?.slot === slot && preview.part === part ? 'Preview · '+price : price}</small></button>`;
       }).join('')}</div>`).join('')}
-    </article><article class="panel quote"><small>${industrial() ? 'Ironworks' : 'Dockyard'} · Setup preview</small>${parked(s.active)}
-      <h3>${preview ? preview.part ? parts[preview.part].detail : 'Restore stock '+slotName[preview.slot] : 'Select a part to compare'}</h3>
+    </article><article class="panel quote" aria-live="polite"><small>${industrial() ? 'Ironworks' : 'Dockyard'} · Setup preview</small>${parked(s.active)}
+      <div class="compare">${preview ? `<div><small>Current</small><b>${from}</b></div><i>→</i><div><small>Preview</small><b>${to}</b></div>` : '<b>Select a part to compare</b>'}</div>
+      ${changed ? `<p class="change">${changed.part ? parts[changed.part].detail : 'Restore stock '+slotName[changed.slot]}</p>` : ''}
       <table><thead><tr><th>Strip</th><th>Current</th><th>Preview</th></tr></thead><tbody>
       ${([201,402] as const).map(d => {
         const strip = industrial() ? stripFor(industrialRival(d)) : 'dockyard';
         const a = benchmark(current.build, current.ratio, d, strip);
         const b = benchmark(next.build, next.ratio, d, strip);
-        return `<tr><td>${d} m</td><td>${seconds(a)} s</td><td class="${a > b ? 'better' : a < b ? 'worse' : ''}">${seconds(b)} s</td></tr>`;
+        return `<tr><td>${d} m</td><td>${seconds(a)} s</td><td data-delta="${a===b ? '' : (b<a ? '−' : '+')+seconds(Math.abs(a-b))+' s'}" class="${a > b ? 'better' : a < b ? 'worse' : ''}">${seconds(b)} s</td></tr>`;
       }).join('')}</tbody></table>
       <p>Reference run · 0.200 s reaction, shifts at 6,500 RPM.</p>
-      <button class="primary" id="fit" ${!preview || car.fitted[preview.slot] === preview.part ? 'disabled' : ''}>${cost ? 'Buy & fit · '+yen(cost) : 'Fit free'}</button>
+      <button class="primary" id="fit" ${changed ? '' : 'disabled'}>${!changed ? 'Current setup' : cost ? 'Buy & fit · '+yen(cost) : 'Fit free'}</button>
       <button data-view="garage">Back to garage</button></article></div>`;
 }
 function crewPanel(s: Save) {
@@ -161,11 +172,15 @@ function updateCrew() {
   (el('crew-action') as HTMLButtonElement).disabled = p.clockError || (p.running && !switching && !p.amountYen);
 }
 
-function paint() {
+function paint(fittedSlot?: Slot) {
   const s = save;
   const slip = s && pending(s);
+  const focus = document.activeElement;
+  const key = focus instanceof HTMLButtonElement && home.contains(focus) ?
+    focus.id ? '#' + focus.id : Array.from(focus.attributes).filter(a => a.name.startsWith('data-'))
+      .map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join('') : '';
   el('balance').textContent = s ? yen(s.cash) : 'Test garage';
-  home.classList.toggle('industrial', industrial());
+  home.classList.toggle('has-save', !!s && !failed);
   home.innerHTML = `<div class="profiles"><span>${demo ? 'Demo · Separate save' : 'Normal · Test save'}</span>
     <a id="profile-link" href="${demo ? '?' : '?demo=1'}">${demo ? 'Back to normal' : 'Try Ironworks demo'} ››</a></div>` + (failed ? '' : !s ? showroom() : `
     <nav><button data-view="garage" ${active(view === 'garage')}>Garage</button>
@@ -178,6 +193,13 @@ function paint() {
     `<div class="footnote"><small>Drag Lab &nbsp; / &nbsp; ${s ? 'Test save · Local only' : 'Isolated test build'}</small>
     ${s || failed ? `<button id="erase">${demo ? 'Restart demo' : 'Reset test save'}</button>` : ''}</div>`;
   updateCrew();
+  if (key) {
+    const target = home.querySelector<HTMLButtonElement>(key);
+    const fallback = fittedSlot ? `[data-slot="${fittedSlot}"].fitted` : '#race, [data-car], [data-view]';
+    const next = target && !target.disabled ? target : home.querySelector<HTMLButtonElement>(fallback);
+    next?.focus({preventScroll:true});
+    if (next?.matches(':focus-visible')) next.scrollIntoView({block:'nearest'});
+  }
 }
 
 export function showGarage() {
@@ -187,6 +209,7 @@ export function showGarage() {
   el('balance').hidden = false;
   document.querySelector<HTMLElement>('.tools')!.hidden = true;
   paint();
+  el('race')?.focus({preventScroll:true});
   window.scrollTo(0,0);
 }
 
@@ -249,6 +272,7 @@ export function init(openStrip: (distance: Distance, against: RivalId) => void) 
       if (d.rival) against = d.rival as RivalId;
       if (d.claim) commit(collect(save, Number(d.claim)));
       if (d.slot) preview = { slot: d.slot as Slot, part: (d.part || undefined) as Part | undefined };
+      const fittedSlot = button.id === 'fit' ? preview?.slot : undefined;
       if (button.id === 'fit' && preview) {
         commit(fit(save, preview.slot, preview.part));
         preview = null;
@@ -263,7 +287,7 @@ export function init(openStrip: (distance: Distance, against: RivalId) => void) 
         window.scrollTo(0,0);
         return openStrip(distance, against);
       }
-      paint();
+      paint(fittedSlot);
     });
   };
   setInterval(updateCrew, 500);

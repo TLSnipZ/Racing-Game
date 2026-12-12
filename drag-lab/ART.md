@@ -1,10 +1,16 @@
-# Fahrzeugzeichnungen · DRAG-002
+# Fahrzeugzeichnungen · DRAG-005
 
 ## Herkunft und Nutzung
 
-Die SVG-Seitenansichten sind eigens für diesen Prototyp mit Vektorpfaden, Verläufen und geometrischen Details in `drag-lab/cars.ts` erstellt. Dachlinien, Scheiben, Scheinwerfer, Schürzen, Spiegel, Flügel, Felgen und Bremsen sind dort als editierbare Formen definiert. Es wurden keine fremden Bilder, Herstellerfotos, Logos, Spieldaten oder 3D-Modelle als Grafikquellen verwendet. Die Vergleichstafel ist eine Browserdarstellung derselben Formen.
+Die SVG-Seitenansichten sind eigens für diesen Prototyp mit Vektorpfaden, Verläufen und geometrischen Details in `drag-lab/cars.ts` und `drag-lab/akari.ts` erstellt. Dachlinien, Scheiben, Scheinwerfer, Schürzen, Spiegel, Flügel, Felgen und Bremsen sind dort als editierbare Formen definiert. Es wurden keine fremden Bilder, Herstellerfotos, Logos, Spieldaten oder 3D-Modelle als Grafikquellen verwendet. Die Vergleichstafel ist eine Browserdarstellung derselben Formen.
 
 Fiktive Namen, Fahrzeug-IDs und Fahrzeugdaten stammen aus dem bestehenden KAGEHAMA-Projekt, insbesondere `src/data/starters.ts`. Die vorhandenen Rechte an diesen Projektinhalten bleiben beim jeweiligen Rechteinhaber. Für die neuen Fahrzeugzeichnungen sind keine externen Asset-Lizenzen oder Quellenhinweise erforderlich. Die editierbaren Quellen und SVG-Exporte werden für die Nutzung und Weiterbearbeitung im Projekt mitgeliefert. Diese Dokumentation legt keine Lizenz für das übrige Repository fest.
+
+## Akari RZ-T als Referenz
+
+Die Silhouette orientiert sich am R34 über das Verhältnis von Radstand und Gesamtlänge, das kurze, fast waagerechte Heck mit hohem Flügel, die breite hintere Säule und die geradlinige Haube. Von der hinteren Stoßfängerkante bei x = 12 bis zur Vorderkante bei x = 988 beträgt der Radstand rund 58 % der Länge. In DRAG-004 waren es rund 61 %. Die Hinterachse liegt jetzt bei x = 226 statt 192. Das Dach erreicht etwa y = 59. Die Fahrzeughöhe liegt damit bei rund 30 % der Länge. Die Zeichnung ist eine eigene Interpretation. Sie wurde direkt in SVG konstruiert, ohne importierte Bilder, externe Vorlagen oder Markenembleme.
+
+Lack, Glasebenen, Karosseriefugen, Akari-Zeichen, Lufteinlässe, dreiteilige Scheinwerfereinsätze, geteiltes Leuchtband am Heck und Sechsspeichenrad kommen aus `akari.ts`. Die Bremsscheibe mit orangefarbenem Sattel bleibt fest. Der Radradius und die Speichenzahl bleiben wie in DRAG-004, damit die Radbewegung gleich bleibt. Die anderen beiden Fahrzeugzeichnungen sind unverändert. Vektoren und Licht der Werkstatt in `workshop.ts` sind ebenfalls Eigenarbeit. Der verwendete Schrift-Ausschnitt aus Open Sans Condensed Bold ist in `FONT-LICENSE.txt` dokumentiert.
 
 ## Koordinaten und Ebenen
 
@@ -14,7 +20,7 @@ Die positive X-Richtung zeigt nach rechts. Der Ursprung liegt links oben in eine
 |---|---|---|---|---:|---:|---:|
 | pico-rs | Gelber Sporthatch, kurze Überhänge, Dachspoiler | 238, 286 | 773, 286 | 68 | 535 | 932 |
 | tora-85 | Türkises Hecktriebler-Coupé, Klapplicht, schwarze Schweller | 209, 284 | 761, 284 | 70 | 552 | 969 |
-| rz-t | Rotes Turbo-GT-Coupé, breiter Bug, hoher Flügel | 192, 280 | 787, 280 | 74 | 595 | 988 |
+| rz-t | Blaues Turbo-GT-Coupé, kantige Kotflügel, hoher Flügel | 226, 280 | 790, 280 | 74 | 564 | 988 |
 
 Pro ID gibt es eine transparente Karosserie `*-body.svg` mit Radkästen und Bremsen sowie eine separate Felge mit Reifen `*-wheel.svg`. Das Rad wird zweimal an den angegebenen Punkten platziert. Seine lokale Mitte ist (0, 0), der native Radius beträgt 75. Im Rennen rotiert nur die Radgrafik entsprechend Weg und Radius. Bei identischen Modellen fährt der Rivale in Silber.
 

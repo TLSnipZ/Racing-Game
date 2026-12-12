@@ -1,3 +1,4 @@
+import previousDemo from "./fixtures/drag004-pending-demo.json" with { type: "json" };
 import pendingDemo from './fixtures/drag003-pending-demo.json' with { type: 'json' };
 import pendingRin from './fixtures/drag002-pending-rin.json' with { type: 'json' };
 import { fileURLToPath } from 'node:url';
@@ -478,3 +479,110 @@ for (const touch of [false, true]) {
     });
   });
 }
+
+for (const touch of [false,true]) {
+  test.describe(touch ? '360px touch' : 'desktop focus', () => {
+    test.use({
+      viewport:touch ? {width:360,height:800} : {width:1366,height:800},
+      hasTouch:touch, isMobile:touch, reducedMotion:'reduce',
+    });
+
+    test('DRAG-005 preview, swap, silent launch, perfect shift, skip and fast rematch', async ({page,baseURL}) => {
+      test.setTimeout(60000);
+      const {action,advance,errors} = await prepare(page,baseURL,touch);
+      const demo = () => page.evaluate(() => JSON.parse(localStorage['kagehama:drag-lab:demo:v2']));
+      const fits = async () => {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      };
+      async function activate(selector:string) {
+        const node = page.locator(selector);
+        if (touch) {
+          expect((await node.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+          await node.tap();
+        } else {
+          for (let i=0; i<30 && !await node.evaluate(n=>n===document.activeElement); i++) {
+            await page.keyboard.press('Tab');
+          }
+          await expect(node).toBeFocused();
+          expect(await node.evaluate(n=>n.matches(':focus-visible'))).toBe(true);
+          await page.keyboard.press('Enter');
+        }
+      }
+      await activate('#profile-link');
+      await expect(page.locator('.bay h2')).toHaveText('Akari RZ-T');
+      await fits();
+      await expect(page.locator('#race')).toBeInViewport({ratio:1});
+      await activate('.installed [data-view=tuning]');
+      await activate('[data-part=slick]');
+      if (!touch) await expect(page.locator('[data-part=slick]')).toBeFocused();
+      await expect(page.locator('.compare b')).toHaveText(['Stock','Track Semi-Slicks']);
+      await expect(page.locator('[data-slot=tires].fitted')).toContainText('Stock');
+      await expect(page.locator('.quote td.better').first()).toHaveAttribute('data-delta','−0.700 s');
+      expect((await demo()).garage['rz-t'].fitted).toEqual({});
+      await fits();
+      await activate('#fit');
+      if (!touch) await expect(page.locator('[data-part=slick]')).toBeFocused();
+      await expect(page.locator('[data-part=slick]')).toContainText('Fitted');
+      await activate('.quote [data-view=garage]');
+      await expect(page.locator('.parts')).toContainText('Track Semi-Slicks');
+      await activate('#race');
+      await expect(page.locator('#motion')).toHaveAttribute('aria-pressed','true');
+      await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','false');
+      if (!touch) await expect(page.locator('#action')).toBeFocused();
+      await action();
+      await advance(1850);
+      await expect(page.locator('#lights .on')).toHaveCount(3);
+      await expect(page.locator('#action')).toBeInViewport({ratio:1});
+      await advance(750);
+      await action();
+      for (const ms of [3040,2480,3705]) {
+        await advance(ms);
+        await expect(page.locator('#call')).toHaveText('Shift!');
+        const cue = await page.locator('#signal').boundingBox();
+        const canvas = await page.locator('canvas').boundingBox();
+        // Keep the cue above the timing sign (y=118) and both lanes.
+        expect(cue!.y + cue!.height).toBeLessThan(canvas!.y + 118/270*canvas!.height);
+        await action();
+        await expect(page.locator('#call')).toHaveText('Perfect');
+        expect(await page.locator('#call').evaluate(node => getComputedStyle(node,'::before').content)).toContain('✓');
+      }
+      await advance(1500);
+      await expect(page.locator('#skip')).toBeVisible();
+      if (touch) await activate('#skip');
+      else await page.keyboard.press('Escape');
+      await expect(page.locator('#total')).toHaveText('10.800');
+      await expect(page.locator('#verdict')).toHaveText('You win');
+      await expect(page.locator('#margin')).toHaveText('1.180');
+      await expect(page.locator('#rematch')).toBeInViewport({ratio:1});
+      if (!touch) await expect(page.locator('#rematch')).toBeFocused();
+      await fits();
+      expect(await demo()).toMatchObject({cash:0,last:{claimed:false}});
+      await activate('#rematch');
+      await expect(page.locator('#call')).toHaveText('Get ready');
+      expect(await demo()).toMatchObject({cash:15000,last:{id:1,claimed:true}});
+      await activate('#leave');
+      await page.reload();
+      await expect(page.locator('[data-claim]')).toHaveCount(0);
+      await expect(page.locator('#balance')).toHaveText('¥15,000');
+      await expect(page.locator('.parts')).toContainText('Track Semi-Slicks');
+      expect(errors).toEqual([]);
+    });
+  });
+}
+
+test('DRAG-005 opens the DRAG-004 pending receipt and settles once', async ({page,baseURL}) => {
+  const {click,errors} = await prepare(page,baseURL,false);
+  await page.addInitScript(old=>{
+    if (location.search === '?demo=1' && !localStorage['kagehama:drag-lab:demo:v2']) {
+      localStorage['kagehama:drag-lab:demo:v2']=old;
+    }
+  },JSON.stringify(previousDemo));
+  await click('#profile-link');
+  await expect(page.locator('[data-claim]')).toBeVisible();
+  expect(await page.evaluate(()=>JSON.parse(localStorage['kagehama:drag-lab:demo:v2']))).toEqual(previousDemo);
+  await click('[data-claim]');
+  await page.reload();
+  await expect(page.locator('[data-claim]')).toHaveCount(0);
+  await expect(page.locator('#balance')).toHaveText('¥15,000');
+  expect(errors).toEqual([]);
+});

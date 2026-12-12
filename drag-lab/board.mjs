@@ -33,4 +33,4 @@ p,small,footer,header span{font:bold 14px monospace;letter-spacing:.1em;color:#a
 p{color:#ff855e;margin:8px 0 54px}.profile{position:relative;filter:drop-shadow(0 10px 6px #0008)}
 .profile img{display:block;width:100%}.profile img+img{position:absolute}.game{width:259px;margin-bottom:16px}.big{width:980px}
 footer{position:absolute;bottom:16px;right:32px}
-</style><header><h1><b>///</b> Kagehama &nbsp; <b>Drag Lab</b></h1><span>02 &nbsp; / &nbsp; Vehicle study &nbsp; · &nbsp; 1000 × 360 &nbsp; · &nbsp; Ground Y 354</span></header>${cards.join('')}`);
+</style><header><h1><b>///</b> Kagehama &nbsp; <b>Drag Lab</b></h1><span>05 &nbsp; / &nbsp; Vehicle study &nbsp; · &nbsp; 1000 × 360 &nbsp; · &nbsp; Ground Y 354</span></header>${cards.join('')}`);

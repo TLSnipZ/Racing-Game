@@ -1,6 +1,6 @@
-DRAG-004   |   Nico   |   Windows
+DRAG-005   |   Nico   |   Windows
 
-ZIP ganz entpacken. Einen laufenden DRAG-003-Server mit Strg+C beenden.
+ZIP ganz entpacken. Einen alten Testserver auf Port 4176 mit Strg+C beenden.
 Start.cmd doppelklicken und das Fenster offen lassen.
 Alternativ in PowerShell im entpackten Ordner ausführen
     node start.cjs
@@ -11,37 +11,37 @@ Demo       http://127.0.0.1:4176/?demo=1
 Node.js 24 genügt. Ohne Node nutzt Start.cmd den Python-3-Launcher,
 falls er installiert ist. Strg+C beendet den Server.
 
-1   Foundry testen
-    Demo öffnen. Falls du dort schon gespielt hast, setzt „Restart demo“
-    nur diese Demo zurück, auch für DRAG-003. Für einen frischen Test
-    ohne Reset kannst du die Demo in einem privaten Fenster öffnen.
-    Akari RZ-T in Serie, Ironworks, 201 m, Enter strip.
-    Der Lautsprecher aktiviert den Ton. Der Pfeil links davon reduziert
-    die Bewegung. Beide Schalter funktionieren auch während der Fahrt.
+1   Akari RZ-T   |   ca. 1 Minute
+    Für einen frischen Test die Demo in einem privaten Fenster öffnen.
+    Der blaue Akari RZ-T steht in der Garage. Ironworks und Foundry
+    mit 201 m sind vorausgewählt. „Enter strip“ öffnen, erst mal stehen
+    bleiben. Erkennst du den R34-Einfluss auch neben Meis Pico?
 
-2   Start und Finish
-    Leertaste oder Start run. Bei Grün nochmals drücken. Bei „Shift!“
-    jeweils einmal schalten. Beobachte die Nasen beider Autos am
-    Schachbrett. Beide sollen die Linie passieren und dahinter ausrollen.
-    Für eine knappe Niederlage mit guten Schaltungen etwa 0,7 s nach
-    Grün starten. Zum Test eines großen Rückstands im ersten Gang bleiben.
+2   Schalten und Ziel   |   ca. 1 Minute
+    Ton aus lassen. Mit Leertaste oder Start run den Countdown starten.
+    Bei „Launch!“ erneut drücken. Bei „↑ Shift!“ jeweils einmal drücken.
+    Eine gute Schaltung zeigt „✓ Perfect“. Links neben dem Lautsprecher
+    lässt sich die Bewegung reduzieren.
+    Sind Drehzahl, Gang und Schalthinweis im Fahren sofort zu erkennen?
 
-    Skip oder Esc überspringt nur die Darstellung nach deinem Ziel.
-    Rematch oder R rechnet ab und startet direkt den nächsten Countdown.
-    Garage oder G rechnet ab und geht zurück. Collect oder Leertaste auf
-    der Karte zahlt aus und lässt die Karte stehen. Nach einem Reload
-    vor Auszahlung wartet der Beleg in der Garage. Einmal abholen.
+    Beide Wagen passieren die Ziellinie. Mit Skip oder Esc kannst du
+    das Ausrollen überspringen. Rematch (R) und Garage (G) lösen den
+    Beleg ein. Collect oder Leertaste auf der Karte zahlt aus und lässt
+    die Karte stehen. Mit Tab und Enter kannst du die Menüs bedienen.
 
-3   A/B in sechs Sekunden
-    Vergleich/Foundry-AB.mp4 öffnen. Links DRAG-003, rechts DRAG-004.
-    Beide Läufe mit identischen Eingaben. RZ-T 11,500 s, Mei 11,980 s,
-    Sieg mit 0,480 s Vorsprung, jeweils ¥15.000 im Demo-Spielstand.
-    Die Clips sind stumm. Für Klang und Timing selbst fahren.
+3   Teilevergleich   |   ca. 1 Minute
+    Garage → Edit setup → Track Semi-Slicks. Das Häkchen zeigt weiterhin
+    die montierten Reifen. Die Vorschau zeigt für Foundry 11,500 s mit
+    Serienreifen und 10,800 s mit den neuen Reifen. Fit free drücken und
+    in der Garage die neue Bereifung prüfen. Noch einmal fahren.
 
-Grenzen
-    Gleicher Browser, gleiches Profil und gleiche Adresse für den alten
-    Teststand. Beide Versionen teilen sich die bisherigen Testschlüssel.
-    Die Demo bleibt vom normalen Profil getrennt. Nur einen Spieltab nutzen.
-    Große Abstände sind im Bild verkürzt. Nach Reload bleiben Zeiten und
-    Beleg erhalten, die Ausrollsequenz und Detailkarte werden nicht geladen.
-    Chromium unter Linux geprüft, Touch emuliert. Kein Windows-Hardwaretest.
+Vergleich und Grenzen
+    Vergleich.pdf zeigt DRAG-004 und DRAG-005. Im Ordner Vergleich liegen
+    die Originalbilder. Die Referenzzeiten sind automatisierte Läufe.
+    DRAG-004 und DRAG-005 teilen sich pro Adresse und Browserprofil die
+    bisherigen Teststände. „Restart demo“ setzt nur die Demo zurück,
+    auch für DRAG-004. Der normale Fortschritt bleibt getrennt.
+
+    Speed-Feinschliff bleibt offen. Optik-Tuning und die beiden anderen
+    Autos folgen später. Geprüft in Chromium unter Linux mit Tastatur und
+    emuliertem Touch. Windows, echtes Handy und iGPU noch offen.

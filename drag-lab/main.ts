@@ -73,8 +73,8 @@ function tick(now: number, press = false) {
   render();
 }
 
-el('fill').parentElement!.style.setProperty('--low', SHIFT_MIN / 80 + '%');
-el('fill').parentElement!.style.setProperty('--high', SHIFT_MAX / 80 + '%');
+el('fill').parentElement!.parentElement!.style.setProperty('--low', SHIFT_MIN / 80 + '%');
+el('fill').parentElement!.parentElement!.style.setProperty('--high', SHIFT_MAX / 80 + '%');
 
 function render() {
   if (!onStrip()) return;
@@ -96,11 +96,13 @@ function render() {
     finished: '', foul: 'False start', missed: 'Missed start', interrupted: 'Run interrupted',
   }[phase];
   el('signal').hidden = !call;
+  if (el('signal').dataset.cue !== call) el('signal').dataset.cue = call;
   el('signal').classList.toggle('go', green || perfect || call === 'Perfect');
   el('lights').hidden = !staged;
   Array.from(el('lights').children).forEach((lamp, i) => lamp.classList.toggle('on', run.elapsed >= i * GREEN_MS / 3));
   label('call', call);
   const due = pending(current());
+  const showResult = view.result && el('result').hidden;
   el('result').hidden = !view.result;
   el('strip').classList.toggle('finished',view.result);
   el('skip').hidden = !view.rolling;
@@ -110,6 +112,7 @@ function render() {
     document.querySelector(container)!.prepend(el('leave'));
   }
   el('rematch').hidden = !due;
+  if (showResult && due) el('rematch').focus({preventScroll:true});
   el('paid').hidden = !view.result || !!due || !saved;
   if (view.result && saved) label('paid','Paid  ' + yen(prize(current().last!)));
   label('clock', seconds(player.finishMs ?? Math.max(0, sinceGreen)));
@@ -120,15 +123,17 @@ function render() {
   el('fill').style.setProperty('--empty', 100 - revs / 80 + '%');
   el('player').style.width = player.distance / length * 100 + '%';
   el('rival').style.width = Math.min(1,view.rival / length) * 100 + '%';
-  label('feedback', outro ? 'Finished' : player.gear === TOP_GEAR ? 'Top gear' : perfect ? 'Shift now' :
-    canShift && revs > SHIFT_MAX ? 'Late · Shift now' : feedback || 'Shift in green');
+  if (el('feedback').dataset.grade !== feedback) el('feedback').dataset.grade = feedback;
+  if (el('strip').dataset.ready !== String(perfect)) el('strip').dataset.ready = String(perfect);
+  label('feedback', outro ? 'Finished' : player.gear === TOP_GEAR ? 'Top gear' : perfect ? '↑ Shift now' :
+    canShift && revs > SHIFT_MAX ? 'Late · Shift now' : feedback || 'Shift 6,100–6,800');
   el('action').classList.toggle('green', green || perfect);
   el('action').classList.toggle('claim',view.result && !!due);
   label('verb', outro && !view.result ? 'Result' : due ? 'Collect ' + yen(prize(due)) :
     phase === 'ready' ? 'Start run' : staged ? (green ? 'Launch' : 'Wait') :
     racing ? (shifting ? 'Shifting' : canShift ? 'Shift up' : 'Top gear') : 'Rematch');
   if (!outro) label('hint', {
-    ready: 'Start the countdown, launch on green, then shift in the green zone.',
+    ready: 'Start the countdown, launch on green, then shift when the arrow appears.',
     staged: green ? 'Launch now!' : 'Wait for three green lights. An early launch ends the run.',
     racing: 'Full throttle is automatic. Shift up between 6,100 and 6,800 RPM.',
     finished: '',
@@ -168,11 +173,15 @@ function rematch() {
   if (!settle()) return;
   newRun();
   tick(performance.now(),true);
+  el('action').focus({preventScroll:true});
 }
 function action() {
   if (outro && el('result').hidden) return skip();
   if (pending(current())) {
-    if (settle()) render();
+    if (settle()) {
+      render();
+      el('action').focus({preventScroll:true});
+    }
     return;
   }
   if (!run.active) return rematch();
@@ -228,4 +237,5 @@ init((distance, rival) => {
   label('driver', rivals[rival].name);
   document.querySelector('th.nori')!.textContent = rivals[rival].name;
   reset();
+  el('action').focus({preventScroll:true});
 });

@@ -1,35 +1,49 @@
-# DRAG-004 · Speed & Finish
+# DRAG-005 · Garage, Renn-HUD und Akari RZ-T
 
-**Windows** · ZIP entpacken, **Start.cmd** doppelklicken oder im entpackten Ordner `node start.cjs` ausführen. Im Browser [Normal](http://127.0.0.1:4176/) oder [Demo](http://127.0.0.1:4176/?demo=1) öffnen. [Testzettel für Nico](START.txt).
+**Windows** · ZIP vollständig entpacken. Einen alten Server auf Port 4176 beenden, dann **Start.cmd** doppelklicken oder in PowerShell im entpackten Ordner `node start.cjs` ausführen. [Normal](http://127.0.0.1:4176/) oder [Industrie-Demo](http://127.0.0.1:4176/?demo=1) im Browser öffnen. [Kurztest für Nico](START.txt) · [Vorher und nachher](Vergleich.pdf)
 
-Node.js 24 wurde unter Linux getestet. Ohne Node verwendet die Startdatei bei vorhandenem Python-Launcher `py -3 -m http.server 4176 --bind 127.0.0.1`. Zuvor den DRAG-003-Server auf demselben Port mit Strg+C beenden.
+Der Node-Server benötigt keine Pakete. Falls nur der Windows-Launcher für Python 3 vorhanden ist, verwendet die Startdatei `py -3 -m http.server 4176 --bind 127.0.0.1`. Das Serverfenster offen lassen. Strg+C beendet den Server.
 
-## Foundry im direkten Vergleich
+## Nicos Abnahme
 
-Im ZIP liegt der [synchrone Vergleich](Vergleich/Foundry-AB.mp4). Beide Einzelclips zeigen die letzten 3,5 Sekunden vor dem Spielerziel und rund 2,5 Sekunden danach. Sie sind aus Chromium-Einzelbildern mit einer kontrollierten Uhr bei 30 Bildern pro Sekunde zusammengesetzt, ohne Ton. Die Spielzeit läuft in beiden Aufnahmen gleich schnell.
+1. **Ist das HUD im Fahren sofort lesbar?** Auf Foundry eine Runde ohne Ton fahren. Das Startsignal zeigt „Launch!“. Die weißen Striche begrenzen den Schaltbereich. Pfeil und Text fordern zum Schalten auf. Häkchen und „Perfect“ bestätigen eine gute Schaltung.
+2. **Bleibt die gewünschte Silhouette in Renngröße erkennbar?** Den Wagen in der [Garage](Vergleich/005-Garage.png), [neben Mei](Vergleich/005-Grid.png) und [beim Schalten auf 360 px](Vergleich/005-HUD-360.png) ansehen. Die letzten beiden Bilder stammen direkt aus dem Spiel. Die [Zeichnungen und Maße](ART.md) dokumentieren die Konstruktion.
 
-| Demo · RZ-T Serie · 201 m | Spieler | Mei | Sieger | Abrechnung |
+## Änderungen gegenüber DRAG-004
+
+- Die bestehende Werkstatt hat eine beleuchtete Seitenansicht. Die montierten Teile stehen direkt darunter. Die nächste Strecke, der Gegner und die Preisgelder stehen in einem eigenen Bereich. In der [Vorschau](Vergleich/005-Preview.png) bleibt das eingebaute Teil mit Häkchen markiert. Daneben stehen die neue Auswahl und die Zeitdifferenzen für beide Distanzen.
+- In `style.css` teilen sich Garage, Fahrt und Ergebnis die Palette, das 4-px-Raster, den Fokusrahmen und die Schriftstile. Warmes Orange markiert Aktionen, kühles Blau den Gegner, Mint eine bestätigte Schaltung. Die eingebettete Schrift Open Sans Condensed Bold ist lokal verfügbar. [Quelle und Lizenz](FONT-LICENSE.txt).
+- Nur der Akari RZ-T wurde neu gezeichnet. Die blaue Seitenansicht, die getrennten Räder und die silberne Variante für ein Rennen mit identischen Modellen verwenden dieselben Achsen. ID, Fahrzeugwerte, vorhandene Ausrüstung und Garage bleiben erhalten.
+- [Zieleinlauf](Vergleich/005-Line.png) und [Ergebnis](Vergleich/005-Finish.png) verwenden den DRAG-004-Ablauf mit 1,45 s Ausrollen nach der zweiten Zielzeit. Die Ergebniskarte setzt den Tastaturfokus auf Rematch. Esc überspringt die Präsentation. R oder Rematch rechnet ab und startet den nächsten Countdown. G oder Garage rechnet ab und kehrt zurück. Die Leertaste löst einen offenen Beleg auf der Karte ein. Nach Reload ist ein offener Beleg einmal in der Garage abholbar.
+- Die Änderungen betreffen das isolierte Drag Lab. Rennphysik, Schaltfenster, Kamera, Tempo, Rivalen, Teilepreise, Auszahlungen und Crew-Regeln sind unverändert. Kein neues Tuning-System.
+
+## Foundry · gleicher Lauf in beiden Builds
+
+Chromium mit frischem Demo-Profil, RZ-T in Serie, 201 m gegen Mei. Leertaste bei 0, 2600, 6380, 9085 und 12790 ms ab Countdown. Reaktion 0,200 s, 60 Fuß 3,250 s ab Launch, Zieltempo 114 km/h. Die Eingaben wurden für die mobilen Bilder per Tap wiederholt.
+
+| Build | RZ-T | Mei | Sieg | Test-Yen nach Abholung |
 |---|---:|---:|---|---:|
-| [DRAG-003](Vergleich/Foundry-003.mp4) | 11,500 s | 11,980 s | Spieler | ¥15.000 |
-| [DRAG-004](Vergleich/Foundry-004.mp4) | 11,500 s | 11,980 s | Spieler | ¥15.000 |
+| DRAG-004 | 11,500 s | 11,980 s | Spieler +0,480 s Vorsprung | ¥15.000 |
+| DRAG-005 | 11,500 s | 11,980 s | Spieler +0,480 s Vorsprung | ¥15.000 |
 
-Zeitpunkte der Leertaste ab Countdown in Millisekunden. Start 0, Launch 2600, Hochschalten bei 6380, 9085 und 12790. Die Reaktion beträgt 0,200 s. Der RZ-T braucht 3,250 s ab Launch für 60 Fuß und erreicht 114 km/h im Ziel. Die Auszahlung wird nach der Aufnahme über die Leertaste geprüft. Die beiden JSON-Protokolle im Ordner Vergleich enthalten die tatsächlichen Ergebnisse. Bei manueller Eingabe variieren die Zeiten.
+[Ergebnisprotokolle](Vergleich/results.json) · [Performance-Rohdaten](Vergleich/performance.json)
 
-## Was sich geändert hat
+### Performance
 
-- Die Straße, Leitplanken, Lichtmasten und die Skyline folgen der Fahrt mit abgestuften Geschwindigkeiten. Die Räder drehen sich nach der Fahrstrecke. Die sichtbare Drehung pro Bild bleibt unter einer halben Speichenperiode, um den Rückwärts- und Stillstandseffekt zu vermeiden.
-- Der Pfeil neben dem Lautsprecher schaltet weniger Bewegung ein. Die Voreinstellung folgt der Systempräferenz. Die Umgebung steht dann still und die Karte erscheint ohne Einblendeffekt. Autos, Messlinie, Ampel und Schaltsignale bleiben sichtbar. Die Wahl gilt für diese Sitzung.
-- Der Lautsprecher startet per Klick eine lokal synthetisierte Mischung aus drehzahl- und lastabhängigem Motor, Schaltimpuls und gefiltertem Fahrgeräusch. Er schaltet sie auch wieder aus. Keine Samples oder Downloads.
-- In DRAG-003 endete die gezeichnete Strecke an der begrenzten Messdistanz. Das Schachbrett begann an der Nase und nach dem zweiten Zieleinlauf stoppte die Animation. Jetzt deckt sich die Mitte der Ziellinie mit der Messposition. Beide Nasen und die Linie verwenden dieselbe Projektion. Bei weiten Abständen bleiben beide Wagen im Bild.
-- Der bisherige Lauf entscheidet allein über die Zeiten. Die 60-Fuß-Messung protokolliert den ersten 5-ms-Schritt ab 18,288 m und zieht die Reaktionszeit ab. Der Starthinweis erscheint nur, wenn der Spieler nach dem Launch schneller war und durch die längere Reaktion verloren hat.
-- Sobald der Spieler im Ziel ist, fährt der vorhandene Simulator einen noch ausstehenden Gegnerlauf zu Ende. Die Kamera spielt diese Schritte ab und lässt beide Wagen nach der zweiten Zielzeit noch 1,45 s ausrollen. Liegt der Gegner vorn, kann der Spieler bis zum eigenen Ziel weiter schalten. Abbruch vor dem Spielerziel hinterlegt kein Ergebnis.
-- Der Ergebnisbeleg wird einmal vor der Präsentation geschrieben. **Esc / Skip** überspringt den Rest. **R / Rematch** und **G / Garage** lösen einen offenen Beleg beim Verlassen ein. **Leertaste / Collect** löst ihn auf der Karte ein. Nach Reload lässt sich ein noch offener Beleg einmal in der Garage abholen.
+Chromium 156.0.8078.79 unter Linux, headless bei 1366 × 800, Ton aus, normale Bewegung. Drei Läufe je Build, Reihenfolge AB, BA, AB. Jeweils 16,4 s vom Countdown bis zur Ergebnisansicht. Keine Screenshots während dieser Messung. Der Browser gibt die Bildintervalle über `requestAnimationFrame` vor. Die Uhr für die Spieleingaben setzt die Tastenereignisse auf ihre Referenzzeitpunkte.
+
+| Build | FPS je Durchlauf | Mittelwert | 95. Perzentil der Bildintervalle je Lauf | Intervalle über 25 ms |
+|---|---|---:|---|---|
+| DRAG-004 | 57,08 / 58,36 / 58,60 | 58,01 | je 16,8 ms | 44 / 26 / 20 |
+| DRAG-005 | 57,20 / 57,56 / 58,85 | 57,87 | je 16,8 ms | 44 / 31 / 11 |
+
+Die Differenz von 0,14 FPS liegt innerhalb der Streuung dieser wenigen Läufe. Die Werte beschreiben die Taktung der Browser-Callbacks in dieser Umgebung. Sie erlauben keine Aussage über Nicos Hardware. Nach der Messung wurde ausschließlich die Mindesthöhe des Links zum Profilwechsel außerhalb des Rennens von 43,5 auf 44 px korrigiert.
 
 ## Teststände und Rückfall
 
-Ausgangspunkt ist `drag-003-industrial` bei `44df022`. Das v2-Schema bleibt unverändert. Normal verwendet `kagehama:drag-lab:v2`, die Demo ausschließlich `kagehama:drag-lab:demo:v2`. Der bestehende Erstimport aus dem v1-Teststand bleibt erhalten. Der Live-Spielstand ist unbeteiligt.
+Ausgangspunkt ist der lokale Branch `drag-004-speed-finish` bei `5997b51`. Normal verwendet `kagehama:drag-lab:v2`, die Demo ausschließlich `kagehama:drag-lab:demo:v2`. Das Speicherschema und der Erstimport des alten Lab-v1-Stands bleiben erhalten. Die Demo beginnt nach Rin mit drei Autos, allen Teilen, Serienabstimmung und ¥0. Das Zurücksetzen betrifft nur das jeweils gewählte Testprofil.
 
-Für den Rückfall den Server beenden und DRAG-003.zip separat entpacken und starten. Beide Builds teilen sich pro Adresse und Browserprofil dieselben Teststände. Für getrennte Vergleiche ein zweites Browserprofil verwenden. Die Demo beginnt nach Rin mit drei Autos, allen Teilen, Serienabstimmung und ¥0. **Restart demo** löscht nur den Demo-Fortschritt.
+Für den Rückfall den Server beenden und DRAG-004.zip separat starten. Beide Builds teilen sich pro Adresse und Browserprofil die bisherigen Teststände. Für getrennte Vergleiche ein zweites Browserprofil verwenden. Die SHA-256-Prüfsumme der unveränderten DRAG-004.zip lautet `228e5a67cfdf94d8276220e124f2107a5794fe969b616e59f668291354607285`.
 
 ## Bekannte Grenzen
 
@@ -37,6 +51,8 @@ Für den Rückfall den Server beenden und DRAG-003.zip separat entpacken und sta
 - Offene Resultate bleiben mit beiden Gesamtzeiten erhalten. Die vollständige Zeitenkarte und ein laufender Versuch werden nach Reload nicht rekonstruiert.
 - Nur einen Spieltab pro Profil verwenden. Veraltete Schreibversuche werden abgewiesen. Die Gerätezeit ist die einzige Uhr für die Crew.
 - Windows und ein physisches Mobilgerät standen nicht zur Verfügung. Die Startdatei wurde geprüft, der Node-Server mit Chromium unter Linux ausgeführt. Der Mobiltest verwendet Touch-Emulation.
+
+- Speed-Feinschliff ist ausdrücklich offen. Optik-Tuning und die Überarbeitung der anderen Fahrzeuge sind für spätere Schritte vorgesehen. Keine Messung auf einer echten iGPU.
 
 ## Entwicklung und Prüfnachweis
 
@@ -51,19 +67,16 @@ npm run drag:e2e
 node drag-lab/dist/start.cjs
 ```
 
-Alternativ für vorhandenes Chromium unter Linux `CHROMIUM_PATH=/usr/bin/chromium npm run drag:e2e`. Die Tests verwenden kontrollierte Uhren. Die drei DRAG-002-Fixtures prüfen weiterhin die v1-Übernahme. `fixtures/drag003-pending-demo.json` stammt aus dem unveränderten DRAG-003-Build und enthält den noch offenen Foundry-Beleg. Die Browserprüfungen verwenden frische Profile und sperren Fremdzugriffe auf Web Storage.
+Alternativ mit lokalem Chromium unter Linux `CHROMIUM_PATH=/usr/bin/chromium npm run drag:e2e`. Die Tests prüfen unter anderem das Öffnen des originalen DRAG-004-Belegs in `fixtures/drag004-pending-demo.json`, die v1-Übernahme, Bildraten, Abbruch, Reload, Skip, schnellen Rematch, einmalige Auszahlung, stumme Fahrt, reduzierte Bewegung und die Bedienung mit Tab und Enter sowie Touch bei 360 × 800. In diesem Build bestanden 41 Lab-Tests, 13 Browserläufe und 807 Projekttests.
 
-Zum Reproduzieren der Aufnahmen nach dem Build im Repository ausführen.
+Für die Vorher/Nachher-Bilder und die separate Laufzeitmessung im Repository ausführen.
 
 ```sh
-node drag-lab/capture.mjs ../DRAG-003/index.html /tmp/take003
-node drag-lab/capture.mjs drag-lab/dist/index.html /tmp/take004
-diff /tmp/take003/result.json /tmp/take004/result.json
+node drag-lab/review.mjs /tmp/drag-review ../DRAG-004/index.html drag-lab/dist/index.html
+node drag-lab/review.mjs /tmp/drag-review ../DRAG-004/index.html drag-lab/dist/index.html --perf
 ```
 
-Die Regression umfasst unterschiedliche Bildraten, Neustart und Unterbrechung, Sieger und Zeiten, 5 ms Differenz, Gleichstand, große Abstände, Skip, schnellen Rematch, Reload, Sichtbarkeitswechsel, reduzierte Bewegung, Auszahlung, Demo-Trennung und Audio-Signal. Zusätzlich wurde im lokalen Chromium ein echter zweiter Tab im selben Fenster geöffnet und der Wechsel von sichtbar zu verborgen und zurück geprüft. Klang über Lautsprecher und tatsächliche Touch-Hardware bleiben für den Spieltest offen.
-
-[Fahrzeugquellen](ART.md) und [Vergleichstafel](compare.html) bleiben im Paket.
+[Vergleichstafel der Fahrzeugzeichnungen](compare.html) · [Asset-Quellen](ART.md)
 
 ## Unveränderte Referenzdaten aus DRAG-003
 

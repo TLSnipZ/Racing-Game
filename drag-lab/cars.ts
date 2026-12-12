@@ -1,8 +1,9 @@
+import { akariBody, akariWheel } from './akari.ts';
 // Original side elevations. World units are shared across bodies. Contact plane y=354.
 export const profiles = {
   'pico-rs': { rear: 238, front: 773, nose: 932, radius: 68, spokes: 8, color: '#ffc314', shade: '#c46708', glint: '#fff6a6' },
   'tora-85': { rear: 209, front: 761, nose: 969, radius: 70, spokes: 5, color: '#13d8cb', shade: '#006172', glint: '#bffff2' },
-  'rz-t': { rear: 192, front: 787, nose: 988, radius: 74, spokes: 6, color: '#ff432d', shade: '#96112b', glint: '#ffb28e' },
+  'rz-t': { rear: 226, front: 790, nose: 988, radius: 74, spokes: 6, color: '#398dff', shade: '#0a215f', glint: '#dceeff' },
 };
 export type CarId = keyof typeof profiles;
 export const carIds = Object.keys(profiles) as CarId[];
@@ -18,8 +19,9 @@ const repeat = (count: number, element: string) => Array.from({length: count}, (
   `<g transform="rotate(${i * 360 / count})">${element}</g>`).join('');
 
 export function wheelSvg(id: CarId) {
+  if (id === 'rz-t') return akariWheel(profiles[id].spokes);
   const { spokes } = profiles[id];
-  const finish = id === 'rz-t' ? '0:#fff4d1 42:#e4a95c 68:#946036 100:#e4b776' :
+  const finish =
     id === 'pico-rs' ? '0:#ffffff 45:#fff9eb 68:#bcc3cf 100:#ffffff' : '0:#ffffff 48:#adbed1 66:#757f96 100:#edfaff';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="-75 -75 150 150">
   <defs>${gradient('spoke', finish, true)}${gradient('lip', finish)}
@@ -76,32 +78,10 @@ const bodies = {
     <path d="M119 185h36v19h-36Z" stroke="#086570" fill="none"/>`,
     mirror: [608,150], handle: [381,188],
   },
-  'rz-t': {
-    shell: 'M21 164L37 145L177 138L294 63Q319 49 370 47Q472 40 530 55Q555 61 582 80L690 157L857 167L947 184L977 197L980 228L987 241L981 303L988 322L880 326L711 321L272 326L112 313L16 296L8 272V220L19 206Z',
-    window: 'M205 146L309 75Q328 60 372 58Q486 53 531 67L561 83L670 157L620 168L246 156Z',
-    door: 'M376 54L365 162L337 191L324 272L331 304L655 306Q677 303 680 278L687 193L668 158M688 179L875 173M33 170L313 172',
-    pillar: 'M350 53L388 52L378 165L335 161Z M619 122L671 154L615 173Z',
-    accent: `<path d="M43 149L55 103L78 102L106 145L90 147L68 120L62 145Z" fill="#370e24"/>
-    <path d="M32 100L83 101L152 112L142 119L68 112L29 114L15 98Z" fill="url(#metal)" stroke="#691631" stroke-width="2"/>
-    <path d="M18 157L98 161L84 206L15 203Z" fill="#240e1e"/><path d="M21 161L93 164L88 179L18 178ZM18 183H86L81 198H17Z" fill="url(#tail)"/>
-    <path d="M10 222L110 217L103 237L6 242Z" fill="#701229"/><path d="M22 229L64 227" stroke="#ffd19e" stroke-width="4"/>
-    <path d="M29 263L101 260L92 309L22 298Z" fill="url(#trim)"/>
-    <path d="M276 274L384 277L636 246L689 244L676 254L374 299L288 304Z" fill="#65102b"/>
-    <path d="M287 277L383 280L672 247L364 293L290 299Z" fill="#2b1522"/>
-    <path d="M292 306L664 261L697 306L700 322H283Z" fill="url(#metal)"/>
-    <path d="M285 315L674 305L699 318H281Z" fill="#401229"/>
-    <path d="M891 184L955 190L978 201V214L905 209Z" fill="url(#lamp)" stroke="#391725" stroke-width="4"/>
-    <path d="M893 185L913 188L922 208L906 207Z" fill="#ffa636"/><path d="M929 191L937 207M954 194L959 209" stroke="#596578" stroke-width="3"/>
-    <path d="M888 239L986 233L981 302L915 304L909 284L959 281L964 262L899 264Z" fill="#201725"/>
-    <path d="M898 244L959 241L955 255L904 257Z" fill="#090d18"/>
-    <path d="M943 271L984 265L980 292L940 294Z" fill="#080f18"/><path d="M916 275H937V287H918Z" fill="#ffd7a0"/>
-    <path d="M735 159L798 155L822 161L768 163Z" fill="#371828"/>
-    <rect x="114" y="175" width="37" height="20" rx="6" stroke="#932037" fill="none"/>`,
-    mirror: [612,138], handle: [389,182],
-  },
 };
 
 export function bodySvg(id: CarId, alternate = false) {
+  if (id === 'rz-t') return akariBody(profiles[id], ground, alternate);
   const { rear, front, radius, nose } = profiles[id];
   const { color, shade, glint } = alternate
     ? { color: '#ccc8da', shade: '#595b76', glint: '#ffffff' }
@@ -167,9 +147,9 @@ export function bodySvg(id: CarId, alternate = false) {
 }
 
 export const uri = (svg: string) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-export function parked(id: CarId) {
+export function parked(id: CarId, alternate = false) {
   const { rear, front, radius } = profiles[id];
   const wheel = uri(wheelSvg(id));
-  return `<div class="profile"><img alt="" src="${uri(bodySvg(id))}">${[rear, front].map(x =>
+  return `<div class="profile"><img alt="" src="${uri(bodySvg(id,alternate))}">${[rear, front].map(x =>
     `<img alt="" style="left:${(x-radius)/10}%;bottom:${(360-ground)/3.6}%;width:${radius/5}%" src="${wheel}">`).join('')}</div>`;
 }
