@@ -1,50 +1,47 @@
-DRAG-003   |   Windows   |   ZIP ganz entpacken
+DRAG-004   |   Nico   |   Windows
 
-1. Start.cmd doppelklicken. Das Fenster offen lassen.
-   Mit Node.js (getestet mit 24) geht es ohne Python.
-   Alternativ im entpackten Ordner in PowerShell ausführen
-   node start.cjs
+ZIP ganz entpacken. Einen laufenden DRAG-003-Server mit Strg+C beenden.
+Start.cmd doppelklicken und das Fenster offen lassen.
+Alternativ in PowerShell im entpackten Ordner ausführen
+    node start.cjs
 
-2. Eine Adresse im Browser öffnen
-   Normal     http://127.0.0.1:4176/
-   Demo       http://127.0.0.1:4176/?demo=1
+Normal     http://127.0.0.1:4176/
+Demo       http://127.0.0.1:4176/?demo=1
 
-Falls nur Python 3 mit Windows-Launcher installiert ist, verwendet
-Start.cmd automatisch diesen Ersatzbefehl
-   py -3 -m http.server 4176 --bind 127.0.0.1
-Falls beides fehlt, zuerst Node.js 24 LTS installieren.
-Einen alten DRAG-002-Server auf Port 4176 vorher mit Strg+C beenden.
+Node.js 24 genügt. Ohne Node nutzt Start.cmd den Python-3-Launcher,
+falls er installiert ist. Strg+C beendet den Server.
 
-FÜNF-MINUTEN-TEST   |   Demo wählen
-Die Demo beginnt unmittelbar nach Rin mit drei Autos, allen Teilen,
-Serienabstimmung und ¥0. Bei einem früheren Test unten „Restart demo“
-wählen. Der normale Fortschritt hat einen eigenen Speicher.
+1   Foundry testen
+    Demo öffnen. Falls du dort schon gespielt hast, setzt „Restart demo“
+    nur diese Demo zurück, auch für DRAG-003. Für einen frischen Test
+    ohne Reset kannst du die Demo in einem privaten Fenster öffnen.
+    Akari RZ-T in Serie, Ironworks, 201 m, Enter strip.
+    Der Lautsprecher aktiviert den Ton. Der Pfeil links davon reduziert
+    die Bewegung. Beide Schalter funktionieren auch während der Fahrt.
 
-1   Start
-    In Ironworks die Foundry (201 m) wählen, dann Enter strip.
-    Leertaste oder Start run drücken, bei Grün nochmals drücken.
-    Bei „Shift!“ jeweils einmal hochschalten. Collect, dann Garage.
+2   Start und Finish
+    Leertaste oder Start run. Bei Grün nochmals drücken. Bei „Shift!“
+    jeweils einmal schalten. Beobachte die Nasen beider Autos am
+    Schachbrett. Beide sollen die Linie passieren und dahinter ausrollen.
+    Für eine knappe Niederlage mit guten Schaltungen etwa 0,7 s nach
+    Grün starten. Zum Test eines großen Rückstands im ersten Gang bleiben.
 
-2   Reifen vergleichen
-    Tuning → Track Semi-Slicks. Die 201-m-Vorschau des RZ-T sollte
-    von 11,500 auf 10,800 s fallen. Fit free drücken und erneut fahren.
-    Für die zweite Strecke in der Garage 402 m wählen.
+    Skip oder Esc überspringt nur die Darstellung nach deinem Ziel.
+    Rematch oder R rechnet ab und startet direkt den nächsten Countdown.
+    Garage oder G rechnet ab und geht zurück. Collect oder Leertaste auf
+    der Karte zahlt aus und lässt die Karte stehen. Nach einem Reload
+    vor Auszahlung wartet der Beleg in der Garage. Einmal abholen.
 
-3   Crew abrechnen
-    Crew → East Ward Detail → Start job. Nach 30 Sekunden ¥300
-    abholen. Neu laden. Derselbe Auftrag darf kein zweites Mal zahlen.
-    Optional für längere Pausen Mill freight wählen und bestätigen.
-    Nach 120 Sekunden sind ¥1.800 fällig. Beim Wechsel werden fertige
-    Aufträge bezahlt und der angefangene Auftrag verworfen.
+3   A/B in sechs Sekunden
+    Vergleich/Foundry-AB.mp4 öffnen. Links DRAG-003, rechts DRAG-004.
+    Beide Läufe mit identischen Eingaben. RZ-T 11,500 s, Mei 11,980 s,
+    Sieg mit 0,480 s Vorsprung, jeweils ¥15.000 im Demo-Spielstand.
+    Die Clips sind stumm. Für Klang und Timing selbst fahren.
 
-Normal spielen
-    Dasselbe Browserprofil und dieselbe Adresse wie bei DRAG-002 nutzen.
-    Nori und dann Rin schlagen, beide Ergebnisse mit Collect abholen.
-    Erst dann erscheint Ironworks. Der alte Teststand bleibt erhalten.
-
-Beenden
-    Im Serverfenster Strg+C drücken. Die lokale Speicherung benötigt
-    Browser-Speicher. Ein Dateidoppelklick auf index.html kann einen
-    anderen Speicherort verwenden. Windows selbst wurde hier nicht
-    ausgeführt. Getestet wurden Node.js unter Linux und Chromium mit
-    Tastatur sowie Touch-Emulation.
+Grenzen
+    Gleicher Browser, gleiches Profil und gleiche Adresse für den alten
+    Teststand. Beide Versionen teilen sich die bisherigen Testschlüssel.
+    Die Demo bleibt vom normalen Profil getrennt. Nur einen Spieltab nutzen.
+    Große Abstände sind im Bild verkürzt. Nach Reload bleiben Zeiten und
+    Beleg erhalten, die Ausrollsequenz und Detailkarte werden nicht geladen.
+    Chromium unter Linux geprüft, Touch emuliert. Kein Windows-Hardwaretest.

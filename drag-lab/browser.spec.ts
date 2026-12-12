@@ -1,3 +1,4 @@
+import pendingDemo from './fixtures/drag003-pending-demo.json' with { type: 'json' };
 import pendingRin from './fixtures/drag002-pending-rin.json' with { type: 'json' };
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
@@ -322,6 +323,157 @@ for (const touch of [false, true]) {
       await expect(page.locator('#choose-rz-t')).toBeVisible();
       expect(await legacy()).toBe(JSON.stringify(pendingRin));
       expect(await page.evaluate(() => localStorage['kagehama:save'])).toBe('untouched');
+      expect(errors).toEqual([]);
+    });
+
+    test('DRAG-004 pending v2 demo, early skip, instant rematch, tab hide and reload', async ({page,baseURL}) => {
+      test.setTimeout(80000);
+      const {click, action, advance, errors} = await prepare(page,baseURL,touch);
+      const normal = await page.evaluate(() => localStorage['kagehama:drag-lab:v2']);
+      await page.addInitScript(old => {
+        if (location.search === '?demo=1' && !localStorage['kagehama:drag-lab:demo:v2']) {
+          localStorage['kagehama:drag-lab:demo:v2'] = old;
+        }
+      },JSON.stringify(pendingDemo));
+      const save = () => page.evaluate(() => JSON.parse(localStorage['kagehama:drag-lab:demo:v2']));
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await click('#profile-link');
+      await expect(page.locator('[data-claim]')).toBeVisible();
+      expect(await save()).toEqual(pendingDemo);
+      await click('[data-claim]');
+      await page.reload();
+      expect((await save()).cash).toBe(15000);
+      await click('#race');
+      await expect(page.locator('#motion')).toHaveAttribute('aria-pressed','true');
+
+      async function finish(delay:number) {
+        for (const t of [2600+delay,3780,2705,3705]) {
+          await advance(t);
+          await action();
+        }
+        await advance(1200);
+      }
+
+      await action();
+      await finish(0);
+      await expect(page.locator('#skip')).toBeVisible();
+      await expect(page.locator('#result')).toBeHidden();
+      const receipt = await save();
+      expect(receipt.last).toEqual({...pendingDemo.last,id:2});
+      if (touch) await click('#skip');
+      else await page.keyboard.press('Escape');
+      expect(await save()).toEqual(receipt);
+      await expect(page.locator('#margin')).toHaveText('0.480');
+      await expect(page.locator('#splits tr').nth(1).locator('td')).toHaveText(['60 ft','3.250 s','3.320 s']);
+      await expect(page.locator('#rematch')).toBeInViewport({ratio:1});
+
+      if (touch) await click('#rematch');
+      else await page.keyboard.press('r');
+      expect(await save()).toMatchObject({cash:30000,last:{id:2,claimed:true}});
+      await expect(page.locator('#call')).toHaveText('Get ready');
+      await click('#motion');
+      await expect(page.locator('#motion')).toHaveAttribute('aria-pressed','false');
+      await finish(500);
+      await expect(page.locator('#verdict')).toHaveText('Mei wins');
+      await expect(page.locator('#margin')).toHaveText('0.020');
+      await expect(page.locator('#hint')).toContainText('Lost at the start');
+      await expect(page.locator('#skip')).toBeVisible();
+      const loss = await save();
+      expect(loss).toMatchObject({cash:30000,last:{id:3,claimed:false,total:12000,rival:11980}});
+      // Playwright keeps tabs focused. Reproduce the visibility events.
+      await page.evaluate(() => {
+        for (const hidden of [true,false]) {
+          Object.defineProperty(document,'hidden',{value:hidden,configurable:true});
+          document.dispatchEvent(new Event('visibilitychange'));
+        }
+        Reflect.deleteProperty(document,'hidden');
+      });
+      await expect(page.locator('#skip')).toBeHidden();
+      expect(await save()).toEqual(loss);
+      await click('#leave');
+      await page.reload();
+      expect(await save()).toMatchObject({cash:37000,last:{id:3,claimed:true}});
+
+      await click('#race');
+      await action();
+      await finish(0);
+      await expect(page.locator('#skip')).toBeVisible();
+      await page.reload();
+      expect(await save()).toMatchObject({cash:37000,last:{id:4,claimed:false}});
+      await click('[data-claim]');
+      await page.reload();
+      expect(await save()).toMatchObject({cash:52000,last:{id:4,claimed:true}});
+      await expect(page.locator('[data-claim]')).toHaveCount(0);
+      expect(await page.evaluate(() => localStorage['kagehama:drag-lab:v2'])).toEqual(normal);
+      expect(errors).toEqual([]);
+    });
+
+    test('DRAG-004 unshifted finish, interruption after first crossing and sound controls', async ({page,baseURL}) => {
+      test.setTimeout(50000);
+      await page.addInitScript(() => {
+        const readings = {voices:0, state:'off', peak:0};
+        Object.assign(window,{readings});
+        const Native = AudioContext;
+        window.AudioContext = class extends Native {
+          constructor() {
+            super();
+            readings.state = this.state;
+            this.onstatechange = () => { readings.state = this.state; };
+          }
+          createOscillator() {
+            readings.voices++;
+            return super.createOscillator();
+          }
+          createGain() {
+            const gain = super.createGain();
+            const monitor = this.createAnalyser();
+            gain.connect(monitor);
+            const data = new Float32Array(monitor.fftSize);
+            const measure = () => {
+              monitor.getFloatTimeDomainData(data);
+              readings.peak = Math.max(readings.peak,...data);
+              if (this.state !== 'closed') window.requestAnimationFrame(measure);
+            };
+            window.requestAnimationFrame(measure);
+            return gain;
+          }
+        };
+      });
+      const {click, action, advance, errors} = await prepare(page,baseURL,touch);
+      const audio = () => page.evaluate(() => Reflect.get(window,'readings'));
+      const save = () => page.evaluate(() => JSON.parse(localStorage['kagehama:drag-lab:v2']));
+      await click('#race');
+      expect(await audio()).toMatchObject({voices:0,state:'off'});
+      await click('#sound');
+      await expect.poll(async () => (await audio()).state).toBe('running');
+      await action();
+      await advance(2600);
+      await action();
+      await advance(2440);
+      await action();
+      await advance(300);
+      expect((await audio()).voices).toBe(3);
+      expect((await audio()).peak).toBeGreaterThan(0);
+      await click('#sound');
+      await expect.poll(async () => (await audio()).state).toBe('closed');
+      await advance(12000);
+      await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+      await expect(page.locator('#result')).toBeHidden();
+      await expect(page.locator('#call')).toHaveText('Run interrupted');
+      expect((await save()).last).toBeNull();
+      await action();
+      await advance(2600);
+      await action();
+      await advance(17000);
+      await expect(page.locator('#result')).toBeHidden();
+      await expect(page.locator('#verb')).toHaveText('Shift up');
+      await advance(12400);
+      await expect(page.locator('#margin')).toHaveText('13.265');
+      await expect(page.locator('#skip')).toBeVisible();
+      await action();
+      await click('#skip');
+      await page.reload();
+      expect(await save()).toMatchObject({cash:7000,last:{id:1,total:29380,rival:16115,claimed:true}});
       expect(errors).toEqual([]);
     });
   });

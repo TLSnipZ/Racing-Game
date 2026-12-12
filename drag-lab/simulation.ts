@@ -17,7 +17,7 @@ export const GREEN_MS = 2400;
 export const SHIFT_MIN = 6100;
 export const SHIFT_MAX = 6800;
 const LIMIT = 7200;
-const STEP_MS = 5;
+export const STEP_MS = 5;
 const GEAR_LIMITS = [52, 86, 119, 157, 202]; // km/h at the limiter
 export const TOP_GEAR = GEAR_LIMITS.length;
 type Phase = 'ready' | 'staged' | 'racing' | 'finished' | 'foul' | 'missed' | 'interrupted';
@@ -37,7 +37,7 @@ function lane(ratio: Ratio = 'stock') {
   return {
     ratio, distance: 0, speed: 0, gear: 1, shiftUntil: 0,
     shifts: [] as ('Early' | 'Perfect' | 'Late')[],
-    reactionMs: null as number | null, halfMs: null as number | null, finishMs: null as number | null,
+    reactionMs: null as number | null, sixtyMs: null as number | null, halfMs: null as number | null, finishMs: null as number | null,
   };
 }
 export type Lane = ReturnType<typeof lane>;
@@ -77,6 +77,8 @@ function drive(car: Lane, build: RaceBuild, ms: number, distance: Distance, stri
   const top = gearLimit(car) / 3.6;
   car.speed = Math.max(0, Math.min(top, car.speed + (pull - drag) * dt));
   car.distance = Math.min(distance, car.distance + car.speed * dt);
+  // Telemetry only. Like the half split, timestamp the first completed step.
+  if (car.sixtyMs === null && car.distance >= 18.288) car.sixtyMs = ms + STEP_MS;
   if (car.halfMs === null && car.distance >= distance / 2) car.halfMs = ms + STEP_MS;
   if (car.distance === distance) car.finishMs = ms + STEP_MS;
 }

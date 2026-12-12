@@ -9,7 +9,7 @@ const layers = new Map(carIds.map(id => [id, { body: layer(bodySvg(id)), alterna
 export const ready = Promise.all([...layers.values()].flatMap(({body, alternate, wheel}) => [body.decode(), alternate.decode(), wheel.decode()]));
 
 // Origin = nose at the shared road plane. Both axles roll with distance.
-export function drawCar(c: CanvasRenderingContext2D, id: CarId, meters: number, mirrorMatch: boolean) {
+export function drawCar(c: CanvasRenderingContext2D, id: CarId, angle: number, mirrorMatch: boolean) {
   const { nose, rear, front, radius } = profiles[id];
   const { body, alternate, wheel } = layers.get(id)!;
   c.scale(0.128, 0.128);
@@ -30,7 +30,7 @@ export function drawCar(c: CanvasRenderingContext2D, id: CarId, meters: number, 
   for (const x of [rear, front]) {
     c.save();
     c.translate(x, ground - radius);
-    c.rotate(meters * 225 / radius);
+    c.rotate(angle);
     c.drawImage(wheel, -radius, -radius, 2 * radius, 2 * radius);
     c.restore();
   }

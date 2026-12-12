@@ -1,4 +1,6 @@
 import { createScene } from './scene';
+import { createAudio } from './audio';
+import { closeRace, shot } from './presentation';
 import { GREEN_MS, Run, SHIFT_MAX, SHIFT_MIN, TOP_GEAR, rpm, type Distance } from './simulation';
 import { ready } from './sprites';
 import { courses, stripFor, makeRun, models, pending, prize, rivals, type RivalId } from './game';
@@ -15,40 +17,35 @@ function label(id: string, value: string) {
 }
 
 const draw = createScene(document.querySelector('canvas')!);
-
+const sound = createAudio(el('sound'));
 const kmh = (speed: number) => Math.round(speed * 3.6);
 let run = new Run();
 let frame = 0;
-let engine: OscillatorNode | undefined;
-let audio: AudioContext | undefined;
-let gain: GainNode | undefined;
-
-el('sound').onclick = () => {
-  if (!audio) {
-    audio = new AudioContext();
-    engine = audio.createOscillator();
-    gain = audio.createGain();
-    gain.gain.value = 0;
-    engine.type = 'triangle';
-    engine.connect(gain).connect(audio.destination);
-    engine.start();
-  }
-  const enabled = el('sound').getAttribute('aria-pressed') !== 'true';
-  el('sound').setAttribute('aria-pressed', String(enabled));
-  if (enabled) void audio.resume();
-  else void audio.suspend();
+let outro: ReturnType<typeof closeRace>;
+const preference = matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = preference.matches;
+function motion(value:boolean) {
+  reduced = value;
+  el('motion').setAttribute('aria-pressed',String(value));
+  el('motion').title = value ? 'Reduced motion · enable full motion' : 'Reduce motion';
+  el('strip').classList.toggle('reduced', value);
   render();
-};
+}
+el('motion').onclick = () => motion(!reduced);
+preference.onchange = event => motion(event.matches);
+motion(reduced);
 
 function timeSlip() {
   const { player, rival } = run;
   const delta = player.finishMs! - rival.finishMs!;
-  el('verdict').textContent = delta === 0 ? 'Dead heat' : delta < 0 ? 'You win' : rivals[against].name + ' wins';
-  el('margin').textContent = `Gap ${seconds(Math.abs(delta))} s · Total includes reaction`;
+  el('result').dataset.outcome = delta === 0 ? 'tie' : delta < 0 ? 'win' : 'loss';
+  label('verdict', delta === 0 ? 'Dead heat' : delta < 0 ? 'You win' : rivals[against].name + ' wins');
+  label('total',seconds(player.finishMs!));
+  label('margin-label',delta === 0 ? 'Gap' : delta < 0 ? 'Ahead by' : 'Behind by');
+  label('margin',seconds(Math.abs(delta)));
   const rows = [
     ['Reaction', player.reactionMs!, rival.reactionMs!],
-    [length / 2 + ' m', player.halfMs! - player.reactionMs!, rival.halfMs! - rival.reactionMs!],
-    [length + ' m ET', player.finishMs! - player.reactionMs!, rival.finishMs! - rival.reactionMs!],
+    ['60 ft', player.sixtyMs! - player.reactionMs!, rival.sixtyMs! - rival.reactionMs!],
     ['Trap speed', player.speed, rival.speed],
     ['Total', player.finishMs!, rival.finishMs!],
   ] as const;
@@ -56,21 +53,37 @@ function timeSlip() {
     const format = (n: number) => label === 'Trap speed' ? kmh(n) + ' km/h' : seconds(n) + ' s';
     return `<tr><td>${label}</td><td>${format(a)}</td><td>${format(b)}</td></tr>`;
   }).join('');
-  el('grades').textContent = 'Your shifts · ' + (player.shifts.join(' / ') || 'None');
+  const lost = player.reactionMs! - rival.reactionMs!;
+  label('hint', delta > 0 && lost > delta ? 'Lost at the start · your run was quicker after launch.' :
+    'Total includes reaction · 60 ft measured from launch.');
 }
 
+// Only the input / simulation loop may close a run. Repainting, skipping,
+// resizing and losing focus never write a result or claim it.
+function tick(now: number, press = false) {
+  if (press) run.press(now);
+  else run.advance(now);
+  if (run.player.finishMs !== null && !outro) {
+    outro = closeRace(run,now);
+    if (outro) {
+      saved = record(run, runId);
+      timeSlip();
+    }
+  }
+  render();
+}
 
 el('fill').parentElement!.style.setProperty('--low', SHIFT_MIN / 80 + '%');
 el('fill').parentElement!.style.setProperty('--high', SHIFT_MAX / 80 + '%');
 
 function render() {
   if (!onStrip()) return;
-  draw(run, current().active, rivals[against].catalogId);
-  const { phase, player, rival, sinceGreen } = run;
+  const view = shot(run,outro,performance.now());
+  draw(run, current().active, rivals[against].catalogId, view, reduced);
+  const { phase, player, sinceGreen } = run;
   const revs = rpm(player);
   const staged = phase === 'staged';
   const racing = phase === 'racing';
-  const finished = phase === 'finished';
   const green = staged && sinceGreen >= 0;
   const shifting = sinceGreen < player.shiftUntil && racing;
   const canShift = racing && !shifting && player.gear < TOP_GEAR && player.finishMs === null;
@@ -79,7 +92,7 @@ function render() {
   const feedback = racing && grade && sinceGreen < player.shiftUntil + 450 ? grade : '';
   const call = {
     ready: '', staged: green ? 'Launch!' : 'Get ready',
-    racing: player.finishMs !== null ? 'Finish!' : perfect ? 'Shift!' : feedback,
+    racing: perfect ? 'Shift!' : feedback,
     finished: '', foul: 'False start', missed: 'Missed start', interrupted: 'Run interrupted',
   }[phase];
   el('signal').hidden = !call;
@@ -87,16 +100,18 @@ function render() {
   el('lights').hidden = !staged;
   Array.from(el('lights').children).forEach((lamp, i) => lamp.classList.toggle('on', run.elapsed >= i * GREEN_MS / 3));
   label('call', call);
-  if (finished && el('result').hidden) {
-    timeSlip();
-    saved = record(run, runId);
-  }
   const due = pending(current());
-  el('result').hidden = !finished;
-  (el('reset') as HTMLButtonElement).disabled = !!due;
-  if (finished && saved) label('margin', 'Gap ' + seconds(Math.abs(player.finishMs! - rival.finishMs!)) +
-    ' s · ' + (due ? 'Prize ' : 'Paid ') + yen(prize(current().last!)));
-
+  el('result').hidden = !view.result;
+  el('strip').classList.toggle('finished',view.result);
+  el('skip').hidden = !view.rolling;
+  el('reset').hidden = !!outro;
+  const container = view.result ? '.dash' : '.tools';
+  if (!el('leave').parentElement!.matches(container)) {
+    document.querySelector(container)!.prepend(el('leave'));
+  }
+  el('rematch').hidden = !due;
+  el('paid').hidden = !view.result || !!due || !saved;
+  if (view.result && saved) label('paid','Paid  ' + yen(prize(current().last!)));
   label('clock', seconds(player.finishMs ?? Math.max(0, sinceGreen)));
   label('distance', String(Math.floor(player.distance)));
   label('speed', String(kmh(player.speed)));
@@ -104,39 +119,34 @@ function render() {
   label('rpm', String(revs));
   el('fill').style.setProperty('--empty', 100 - revs / 80 + '%');
   el('player').style.width = player.distance / length * 100 + '%';
-  el('rival').style.width = rival.distance / length * 100 + '%';
-  label('feedback', player.gear === TOP_GEAR ? 'Top gear' : perfect ? 'Shift now' :
+  el('rival').style.width = Math.min(1,view.rival / length) * 100 + '%';
+  label('feedback', outro ? 'Finished' : player.gear === TOP_GEAR ? 'Top gear' : perfect ? 'Shift now' :
     canShift && revs > SHIFT_MAX ? 'Late · Shift now' : feedback || 'Shift in green');
   el('action').classList.toggle('green', green || perfect);
-  label('verb', due ? 'Collect' : phase === 'ready' ? 'Start run' : staged ? (green ? 'Launch' : 'Wait') :
-    racing ? (player.finishMs !== null ? 'Finish' : shifting ? 'Shifting' : canShift ? 'Shift up' : 'Top gear') : 'Rematch');
-  label('hint', {
+  el('action').classList.toggle('claim',view.result && !!due);
+  label('verb', outro && !view.result ? 'Result' : due ? 'Collect ' + yen(prize(due)) :
+    phase === 'ready' ? 'Start run' : staged ? (green ? 'Launch' : 'Wait') :
+    racing ? (shifting ? 'Shifting' : canShift ? 'Shift up' : 'Top gear') : 'Rematch');
+  if (!outro) label('hint', {
     ready: 'Start the countdown, launch on green, then shift in the green zone.',
     staged: green ? 'Launch now!' : 'Wait for three green lights. An early launch ends the run.',
     racing: 'Full throttle is automatic. Shift up between 6,100 and 6,800 RPM.',
-    finished: due ? 'Collect ' + yen(prize(due)) + ' in your test save.' :
-      saved ? 'Paid · ' + yen(prize(current().last!)) + (against === 'rin' && current().rin ? ' · Ironworks open in garage.' : current().nori ? ' · Crew available in garage.' : ' · Tune in the garage or try again.') :
-        'Save failed. Reload the test build before continuing.',
+    finished: '',
     interrupted: 'The run stopped while you were away. Rematch to try again.',
     foul: 'You launched too early. Wait for all three lights to turn green.',
     missed: 'Launch within four seconds of the green lights.',
   }[phase]);
-
-  if (audio && engine && gain) {
-    engine.frequency.setTargetAtTime(revs / 30, audio.currentTime, 0.04);
-    gain.gain.setTargetAtTime(run.active ? 0.07 : 0, audio.currentTime, 0.02);
-  }
+  sound(run,view.coast);
   cancelAnimationFrame(frame);
-  if (run.active) frame = requestAnimationFrame(() => {
-    run.advance(performance.now());
-    render();
-  });
+  if (run.active) frame = requestAnimationFrame(() => tick(performance.now()));
+  else if (view.rolling) frame = requestAnimationFrame(render);
 }
 
 function newRun() {
   const s = current();
   runId = (s.last?.id ?? 0) + 1;
   saved = false;
+  outro = undefined;
   run = makeRun(s, length, against);
 }
 function reset() {
@@ -144,44 +154,66 @@ function reset() {
   newRun();
   render();
 }
-function action() {
+function skip() {
+  if (outro) {
+    outro.skipped = true;
+    render();
+  }
+}
+function settle() {
   const due = pending(current());
-  if (due) {
-    if (claim(due.id)) render();
+  return !due || claim(due.id);
+}
+function rematch() {
+  if (!settle()) return;
+  newRun();
+  tick(performance.now(),true);
+}
+function action() {
+  if (outro && el('result').hidden) return skip();
+  if (pending(current())) {
+    if (settle()) render();
     return;
   }
-  if (!run.active) newRun();
-  run.press(performance.now());
-  render();
+  if (!run.active) return rematch();
+  tick(performance.now(),true);
 }
 function interrupt() {
   if (!onStrip()) return;
   run.interrupt();
-  render();
+  if (outro) skip();
+  else render();
+}
+function leave() {
+  if (!settle()) return;
+  interrupt();
+  showGarage();
 }
 
 el('reset').onclick = reset;
+el('skip').onclick = skip;
+el('rematch').onclick = rematch;
+
 el('action').onpointerdown = event => {
   if (event.isPrimary && event.button === 0) action();
 };
-// Keyboard activation via Enter and assistive technologies have no pointerdown.
 el('action').onclick = event => { if (!event.detail) action(); };
 window.addEventListener('keydown', event => {
   if (!onStrip()) return;
   if (event.code === 'Enter' && event.repeat) event.preventDefault();
   if (event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.code === 'Space' || event.code === 'KeyR') {
+  const handler = event.code === 'Escape' ? skip : event.code === 'Space' ? action :
+    event.code === 'KeyR' ? (outro ? rematch : reset) : event.code === 'KeyG' && outro ? leave : null;
+  if (handler) {
     event.preventDefault();
-    if (!event.repeat) (event.code === 'Space' ? action : reset)();
+    if (!event.repeat) handler();
   }
 });
 window.addEventListener('blur', interrupt);
 window.addEventListener('pagehide', interrupt);
+document.addEventListener('freeze', interrupt);
 document.addEventListener('visibilitychange', () => { if (document.hidden) interrupt(); });
-el('leave').onclick = () => {
-  interrupt();
-  showGarage();
-};
+el('leave').onclick = leave;
 new ResizeObserver(render).observe(document.querySelector('canvas')!);
 ready.then(render);
 init((distance, rival) => {

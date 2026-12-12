@@ -29,5 +29,5 @@ server.on('error', error => {
   process.exitCode = 1;
 });
 server.listen(port, host, () => {
-  console.log('KAGEHAMA DRAG-003\nNormal    ' + base + '\nDemo      ' + base + '?demo=1\n\nIm Browser oeffnen. Strg+C beendet den Server.');
+  console.log('KAGEHAMA DRAG-004\nNormal    ' + base + '\nDemo      ' + base + '?demo=1\n\nIm Browser oeffnen. Strg+C beendet den Server.');
 });

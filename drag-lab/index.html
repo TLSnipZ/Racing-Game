@@ -13,7 +13,10 @@
       <h1><i class="mark"></i>KAGEHAMA <span>Drag Lab</span></h1>
       <div id="balance"></div>
       <div class="tools" hidden>
-        <button id="leave">Garage</button>
+        <button id="leave">Garage <kbd>G</kbd></button>
+        <button id="motion" aria-pressed="false" aria-label="Reduce motion" title="Reduce motion">
+          <svg viewBox="0 0 24 24"><path d="M2 7h8M5 12h6M2 17h8m4-11 6 6-6 6"/><path class="off" d="M3 3l18 18"/></svg>
+        </button>
         <button id="sound" aria-label="Sound" aria-pressed="false" title="Toggle sound">
           <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="muted" d="m16 10 5 5m0-5-5 5"/><path id="audible" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
         </button>
@@ -44,16 +47,15 @@
         </div>
         <section id="result" hidden aria-live="polite">
           <div class="slip">
-            <small><span class="course">Dockyard</span> <span class="length">402</span> &nbsp; / &nbsp; Time slip</small>
+            <div class="ticket"><i></i><span class="course"></span><span class="length"></span> m <span class="official"> / Official result</span></div>
             <h2 id="verdict"></h2>
-            <p id="margin"></p>
-            <table>
-              <thead><tr><th>Timing</th><th class="you">You</th><th class="nori">Nori</th></tr></thead>
-              <tbody id="splits"></tbody>
-            </table>
-            <p id="grades"></p>
+            <div class="times">
+              <div><small>Your total</small><strong id="total"></strong> s</div>
+              <div><small id="margin-label"></small><strong id="margin"></strong> s</div>
+            </div>
           </div>
         </section>
+        <button id="skip" hidden>Skip <kbd>Esc</kbd> ››</button>
       </div>
       <div class="dash">
         <div class="speed"><strong id="speed">0</strong><small>km/h</small></div>
@@ -63,10 +65,18 @@
           <div class="meter"><div id="fill"></div></div>
           <div class="ticks" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
         </div>
+        <div class="timing">
+          <table>
+            <thead><tr><th>Timing</th><th class="you">You</th><th class="nori"></th></tr></thead>
+            <tbody id="splits"></tbody>
+          </table>
+        </div>
+        <button id="rematch">Rematch ›› <kbd>R</kbd></button>
         <button id="action">
           <svg viewBox="0 0 24 24"><path d="m5 5 7 7-7 7m8-14 7 7-7 7"/></svg>
           <span id="verb">Start run</span><kbd>Space</kbd>
         </button>
+        <div id="paid" hidden></div>
       </div>
     </section>
     <footer>
