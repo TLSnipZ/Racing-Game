@@ -1,6 +1,7 @@
 import { drawCar } from './sprites';
 import type { CarId } from './cars';
-import { type Run } from './simulation';
+import { barrier, ironworks } from './ironworks';
+import { type Run, type Strip } from './simulation';
 
 type Pen = CanvasRenderingContext2D;
 const height = 270;
@@ -124,23 +125,28 @@ export function createScene(canvas: HTMLCanvasElement) {
   const c = canvas.getContext('2d')!;
   let w = 0;
   let sky: HTMLCanvasElement;
+  let cached: Strip | undefined;
   return (run: Run, playerId: CarId, rivalId: CarId) => {
     if (!canvas.clientHeight) return;
     const width = Math.round(height * canvas.clientWidth / canvas.clientHeight);
-    if (width !== w) {
+    const industrial = run.strip !== 'dockyard';
+    const loose = run.strip === 'foundry';
+    if (width !== w || cached !== run.strip) {
+      cached = run.strip;
       w = width;
       canvas.width = w * 2;
       canvas.height = height * 2;
       c.scale(2, 2);
       c.imageSmoothingEnabled = false;
-      sky = dockyard(w);
+      sky = industrial ? ironworks(w, loose) : dockyard(w);
     }
     const { player, rival } = run;
     const scale = Math.min(1.12, w / 300);
     const anchor = Math.max(136 * scale, w * 0.43);
     const road = player.distance * 25 * scale;
     c.drawImage(sky, 0, 0);
-    c.fillStyle = gradient(c, 150, height, '#292343', '#483450', '#231d34', '#141326');
+    c.fillStyle = industrial ? gradient(c,150,height,loose ? '#675345' : '#41606c','#303840','#192635','#101b29') :
+      gradient(c, 150, height, '#292343', '#483450', '#231d34', '#141326');
     c.fillRect(0, 150, w, 120);
     const stripe = (color: string, y: number, h: number) => {
       c.fillStyle = color;
@@ -167,6 +173,7 @@ export function createScene(canvas: HTMLCanvasElement) {
       c.fillRect(x + 8, 90, 9, 1.5);
       c.shadowBlur = 0;
     }
+    if (industrial) barrier(c,w,road,loose);
     for (let x = -(road % 94); x < w; x += 94) {
       c.fillStyle = '#e5aec79c';
       c.fillRect(x, 204, 54, 2);
@@ -174,8 +181,8 @@ export function createScene(canvas: HTMLCanvasElement) {
       c.fillRect(x + 21, 174, 76, 1);
       c.fillRect(x - 33, 217, 51, 1);
     }
-    stripe('#c27b85', 255, 2);
-    stripe('#a76a84', 259, 1);
+    stripe(industrial ? '#efaf48' : '#c27b85', 255, 2);
+    stripe(industrial ? '#efaf48' : '#a76a84', 259, 1);
     for (const line of [0, run.distance]) {
       const x = anchor + line * 25 * scale - road;
       if (x < -15 || x > w) continue;

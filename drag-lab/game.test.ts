@@ -97,7 +97,7 @@ it('refuses stale writes, corrupt data and unsupported versions without overwrit
   const paid = write(storage,due,collect(due,1),1080);
   expect(() => write(storage,due,collect(due,1),1100)).toThrow('changed');
   expect(read(storage)).toEqual(paid);
-  for (const raw of ['{', JSON.stringify({...paid,version:2}), JSON.stringify({...paid,cash:-5})]) {
+  for (const raw of ['{', JSON.stringify({...paid,version:3}), JSON.stringify({...paid,cash:-5})]) {
     data.set(KEY,raw);
     expect(() => read(storage)).toThrow();
     expect(data.get(KEY)).toBe(raw);

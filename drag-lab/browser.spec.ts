@@ -1,34 +1,41 @@
+import pendingRin from './fixtures/drag002-pending-rin.json' with { type: 'json' };
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 
-async function prepare(page: Page, baseURL: string | undefined, touch: boolean) {
+async function prepare(page: Page, baseURL: string | undefined, touch: boolean, upgrade = false) {
   const click = (selector: string) => touch ? page.locator(selector).first().tap() : page.locator(selector).first().click();
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   // Serve only the built document, fail any attempt to fetch assets or use a backend.
   await page.route('**/*', route => {
     const req = route.request();
-    if (req.url() === baseURL && req.resourceType() === 'document' && req.method() === 'GET') {
+    if (req.url().split('?')[0] === baseURL && req.resourceType() === 'document' && req.method() === 'GET') {
       return route.fulfill({ path: fileURLToPath(new URL('./dist/index.html', import.meta.url)) });
     }
     errors.push(req.url());
     return route.abort();
   });
   // Disposable browser context with a sentinel, never a real game save.
-  await page.addInitScript(() => {
-    if (!localStorage.length) localStorage.setItem('kagehama:save', 'untouched');
+  await page.addInitScript(old => {
+    if (!localStorage.length) {
+      localStorage.setItem('kagehama:save', 'untouched');
+      if (old) localStorage.setItem('kagehama:drag-lab:v1',old);
+    }
+    const demo = new URLSearchParams(location.search).get('demo') === '1';
+    const key = demo ? 'kagehama:drag-lab:demo:v2' : 'kagehama:drag-lab:v2';
     for (const method of ['setItem', 'clear', 'removeItem', 'getItem'] as const) {
       const native = Storage.prototype[method];
       Object.defineProperty(Storage.prototype, method, {
         value(...args: string[]) {
-          if (args[0] !== 'kagehama:drag-lab:v1') throw new Error('Forbidden storage access: ' + method);
+          if (args[0] !== key && !(!demo && method === 'getItem' && args[0] === 'kagehama:drag-lab:v1')) throw new Error('Forbidden storage access: ' + method);
           return Reflect.apply(native, this, args);
         },
       });
     }
-  });
+  }, upgrade ? JSON.stringify(pendingRin) : '');
   await page.clock.install({ time: new Date('2026-01-01T10:00:00Z') });
   await page.clock.pauseAt(new Date('2026-01-01T10:00:05Z'));
+  if (upgrade) await page.clock.setFixedTime(new Date('2026-01-03T01:00:00Z'));
   await page.goto('/');
   const action = () => touch ? page.locator('#action').tap() : page.keyboard.press('Space');
   const reset = () => touch ? page.locator('#reset').tap() : page.keyboard.press('r');
@@ -41,7 +48,7 @@ async function prepare(page: Page, baseURL: string | undefined, touch: boolean) 
     await page.clock.fastForward(ms);
   }
 
-  await click('#choose-rz-t');
+  if (!upgrade) await click('#choose-rz-t');
   return { click, advance, action, reset, errors };
 }
 
@@ -231,6 +238,90 @@ for (const touch of [false, true]) {
       await expect(page.locator('#choose-rz-t')).toBeVisible();
       expect(await page.evaluate(() => [localStorage.length, localStorage['kagehama:save'], sessionStorage.length]))
         .toEqual([1, 'untouched', 0]);
+      expect(errors).toEqual([]);
+    });
+
+    test('DRAG-002 migration, Ironworks, crew switch and separate demo', async ({page, baseURL}) => {
+      test.setTimeout(80000);
+      const {click, advance, action, errors} = await prepare(page,baseURL,touch,true);
+      const normal = () => page.evaluate(() => localStorage['kagehama:drag-lab:v2']);
+      const legacy = () => page.evaluate(() => localStorage['kagehama:drag-lab:v1']);
+      const balance = (amount: string) => expect(page.locator('#balance')).toHaveText('¥'+amount);
+      async function drive(shifts: number[], time: string) {
+        await click('#race');
+        await action();
+        await advance(2600);
+        await action();
+        for (const dt of shifts) {
+          await advance(dt);
+          await expect(page.locator('#call')).toHaveText('Shift!');
+          await action();
+        }
+        await advance(5500);
+        await expect(page.locator('#clock')).toHaveText(time);
+        await expect(page.locator('#verdict')).toHaveText('You win');
+        await action();
+        await click('#leave');
+      }
+
+      await balance('270,800');
+      await expect(page.locator('[data-district]')).toHaveCount(0);
+      await click('[data-claim]');
+      await page.reload();
+      await balance('285,800');
+      await expect(page.locator('[data-claim]')).toHaveCount(0);
+      await click('[data-district=ironworks]');
+      await expect(page.locator('.setup h2')).toHaveText('Foundry');
+      await drive([3500,3410],'10.830');
+      await click('[data-length="402"]');
+      await expect(page.locator('.setup h2')).toHaveText('Mill straight');
+      await drive([2625,3410,4850],'15.595');
+      await page.reload();
+      await balance('315,800');
+      await expect(page.locator('.goal')).toContainText('2/2 wins');
+
+      // The old save carried a running detail job. Use the same time origin.
+      await page.clock.setFixedTime(new Date('2026-01-03T01:00:31Z'));
+      await click('[data-view=crew]');
+      await click('#crew-action');
+      await balance('316,100');
+      await click('[data-job=freight]');
+      await expect(page.locator('.rate')).toContainText('¥1,800');
+      await click('#crew-action');
+      await page.clock.setFixedTime(new Date('2026-01-03T01:02:31Z'));
+      await page.reload();
+      await expect(page.locator('#bank')).toContainText('¥1,800 ready');
+      await click('#bank');
+      await click('#crew-action');
+      await page.reload();
+      await balance('317,900');
+      await expect(page.locator('#bank')).toContainText('¥0 ready');
+      await click('#profile-link');
+      await expect(page.locator('.profiles')).toContainText('Demo');
+      const snapshot = await normal();
+      await balance('0');
+      await click('[data-view=tuning]');
+      await click('[data-part=slick]');
+      await expect(page.locator('.quote tr').nth(1).locator('td')).toHaveText(['201 m','11.500 s','10.800 s']);
+      await click('#fit');
+      await click('[data-view=garage]');
+      await drive([3040,2480,3705],'10.800');
+      await page.reload();
+      await balance('15,000');
+      await click('#erase');
+      await click('[value=erase]');
+      await balance('0');
+      expect(await normal()).toEqual(snapshot);
+      await click('#profile-link');
+      await balance('317,900');
+      await expect(page.locator('.goal')).toContainText('2/2 wins');
+      await click('#erase');
+      await click('[value=erase]');
+      await expect(page.locator('#choose-rz-t')).toBeVisible();
+      await page.reload();
+      await expect(page.locator('#choose-rz-t')).toBeVisible();
+      expect(await legacy()).toBe(JSON.stringify(pendingRin));
+      expect(await page.evaluate(() => localStorage['kagehama:save'])).toBe('untouched');
       expect(errors).toEqual([]);
     });
   });

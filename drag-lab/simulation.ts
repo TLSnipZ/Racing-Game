@@ -24,6 +24,14 @@ type Phase = 'ready' | 'staged' | 'racing' | 'finished' | 'foul' | 'missed' | 'i
 
 export type Ratio = 'stock' | 'short' | 'long';
 export type Distance = 201 | 402;
+export type Strip = 'dockyard' | 'foundry' | 'mill';
+
+// Loose surface at the foundry. Identical limit for both lanes. The mill
+// straight and the original dockyard use DRAG-002's normal asphalt.
+function tractionLimit(grip: number, strip: Strip) {
+  const dry = 3.2 + grip * 0.045;
+  return strip === 'foundry' ? dry * 0.65 + (grip - 50) * 0.02 : dry;
+}
 
 function lane(ratio: Ratio = 'stock') {
   return {
@@ -54,10 +62,10 @@ function shift(car: Lane, ms: number) {
 
 // Arcade model. Each step covers [ms, ms + STEP_MS) relative to green.
 // Limit wheel force by traction, available power, then the current gear's redline.
-function drive(car: Lane, build: RaceBuild, ms: number, distance: Distance) {
+function drive(car: Lane, build: RaceBuild, ms: number, distance: Distance, strip: Strip) {
   if (car.reactionMs === null || car.finishMs !== null) return;
   const dt = STEP_MS / 1000;
-  const traction = 3.2 + build.grip * 0.045;
+  const traction = tractionLimit(build.grip, strip);
   const watts = 735.5 * build.powerPs * 0.85 * (0.8 + build.engineCondition * 0.002)
     * (0.8 + build.transmissionCondition * 0.002);
   const band = Math.min(1, Math.max(car.gear === 1 ? 0.8 : 0.35, rpm(car) / 4800));
@@ -77,10 +85,12 @@ export class Run {
   phase: Phase = 'ready';
   player: Lane;
   readonly distance: Distance;
+  readonly strip: Strip;
   private readonly build: RaceBuild;
   private readonly opponent: RaceBuild;
 
-  constructor(distance: Distance = DISTANCE, build = PLAYER.build, ratio: Ratio = 'stock', opponent = RIVAL.build) {
+  constructor(distance: Distance = DISTANCE, build = PLAYER.build, ratio: Ratio = 'stock', opponent = RIVAL.build, strip: Strip = 'dockyard') {
+    this.strip = strip;
     this.distance = distance;
     this.build = { ...build };
     this.opponent = { ...opponent };
@@ -111,8 +121,8 @@ export class Run {
       if (ms >= 0) {
         if (ms === 480) this.rival.reactionMs = ms;
         if (rpm(this.rival) >= 6500) shift(this.rival, ms);
-        drive(this.rival, this.opponent, ms, this.distance);
-        drive(this.player, this.build, ms, this.distance);
+        drive(this.rival, this.opponent, ms, this.distance, this.strip);
+        drive(this.player, this.build, ms, this.distance, this.strip);
       }
       this.elapsed += STEP_MS;
       if (this.sinceGreen >= 4000 && this.phase === 'staged') this.phase = 'missed';
@@ -141,8 +151,8 @@ export class Run {
 }
 
 // Same simulation as the strip. A consistent benchmark, never a playable result.
-export function benchmark(build: RaceBuild, ratio: Ratio, distance: Distance) {
-  const run = new Run(distance, build, ratio);
+export function benchmark(build: RaceBuild, ratio: Ratio, distance: Distance, strip: Strip = 'dockyard') {
+  const run = new Run(distance, build, ratio, RIVAL.build, strip);
   run.press(0);
   for (let t = STEP_MS; t <= 40000; t += STEP_MS) {
     run.advance(t);

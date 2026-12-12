@@ -1,10 +1,10 @@
 import { STARTER_CARS } from '../src/data/starters';
 import { findPart } from '../src/data/parts';
-import { findBusiness } from '../src/data/businesses';
-import { getBusinessProduction, isEmpireTime } from '../src/domain/empireProduction';
+import { BUSINESS_STORAGE_MS, findBusiness } from '../src/data/businesses';
+import { isEmpireTime } from '../src/domain/empireProduction';
 import type { RaceBuild } from '../src/domain/racingTypes';
 import { carIds, type CarId } from './cars';
-import { PLAYER, RIVAL, Run, type Distance, type Ratio } from './simulation';
+import { PLAYER, RIVAL, Run, type Distance, type Ratio, type Strip } from './simulation';
 
 export const models = Object.fromEntries(carIds.map(id => [id, STARTER_CARS.find(car => car.id === id)!])) as
   Record<CarId, typeof STARTER_CARS[number]>;
@@ -12,9 +12,25 @@ export const rivals = {
   nori: { ...RIVAL, catalogId: 'tora-85' as const },
   rin: { name: 'Rin', catalogId: 'rz-t' as const, vehicleName: PLAYER.vehicleName,
     build: { ...PLAYER.build, powerPs: 165, grip: 56 } },
+  mei: { name: 'Mei', catalogId: 'pico-rs' as const, vehicleName: models['pico-rs'].name,
+    build: { powerPs: 105, weightKg: 890, grip: 48, handling: 62, braking: 45,
+      reliability: 88, engineCondition: 88, transmissionCondition: 83 } },
+  kai: { name: 'Kai', catalogId: 'tora-85' as const, vehicleName: models['tora-85'].name,
+    build: { ...RIVAL.build, powerPs: 122 } },
 };
 export type RivalId = keyof typeof rivals;
-export const job = findBusiness('ward-detail')!;
+export const courses = {
+  dockyard: { name: 'Dockyard', note: 'Standard asphalt' },
+  foundry: { name: 'Foundry', note: 'Loose surface · Low grip' },
+  mill: { name: 'Mill straight', note: 'Dry asphalt · Top-end pull' },
+};
+export const stripFor = (id: RivalId): Strip => id === 'mei' ? 'foundry' : id === 'kai' ? 'mill' : 'dockyard';
+export const industrialRival = (distance: Distance) => distance === 201 ? 'mei' : 'kai';
+export const jobs = {
+  detail: findBusiness('ward-detail')!,
+  freight: { name: 'Mill freight', cycleMs: 120000, payoutYen: 1800 },
+};
+export type Job = keyof typeof jobs;
 const tires = findPart('aoba-street-tires')!;
 const slicks = findPart('senka-semi-slicks')!;
 const turbo = findPart('kurogane-response-turbo')!;
@@ -36,15 +52,22 @@ export type Slip = {
   total: number; rival: number; claimed: boolean;
 };
 export type Save = {
-  version: 1; active: CarId; garage: Partial<Record<CarId, GarageCar>>;
+  version: 2; job: Job; mei: boolean; kai: boolean; active: CarId; garage: Partial<Record<CarId, GarageCar>>;
   cash: number; nori: boolean; rin: boolean; last: Slip | null;
   crewStart: number | null; seen: number;
 };
 
 export function start(id: CarId): Save {
-  return { version: 1, active: id, garage: { [id]: { owned: [], fitted: {} } },
+  return { version: 2, job: 'detail', mei: false, kai: false, active: id, garage: { [id]: { owned: [], fitted: {} } },
     cash: 0, nori: false, rin: false, last: null, crewStart: null, seen: 0 };
 }
+// This profile is always built from constants, never from the normal wallet.
+export function demoStart(): Save {
+  const s = start('rz-t');
+  for (const id of carIds) s.garage[id] = { owned: slots(id).flatMap(options), fitted: {} };
+  return { ...s, nori: true, rin: true };
+}
+
 export function select(s: Save, id: CarId): Save {
   const price = s.garage[id] ? 0 : models[id].priceYen;
   if (s.cash < price) throw new Error('Not enough test yen. The strip is free.');
@@ -86,17 +109,23 @@ export function setup(id: CarId, fitted: GarageCar['fitted']) {
   return { build, ratio };
 }
 
+export function eligible(s: Save, distance: Distance, against: RivalId) {
+  if (against === 'nori') return true;
+  if (against === 'rin') return s.nori;
+  return s.rin && against === industrialRival(distance);
+}
+
 export function makeRun(s: Save, distance: Distance, against: RivalId) {
-  if (against === 'rin' && !s.nori) throw new Error('Beat Nori first.');
+  if (!eligible(s, distance, against)) throw new Error(against === 'rin' ? 'Beat Nori first.' : 'Beat Rin and select the correct strip.');
   const { build, ratio } = setup(s.active, s.garage[s.active]!.fitted);
-  return new Run(distance, build, ratio, rivals[against].build);
+  return new Run(distance, build, ratio, rivals[against].build, stripFor(against));
 }
 
 export const pending = (s: Save) => s.last && !s.last.claimed ? s.last : null;
 export const prize = (slip: Slip) => slip.total >= slip.rival ? 7000 : slip.against === 'nori' ? 10000 : 15000;
 export function finish(s: Save, run: Run, against: RivalId, id: number): Save {
   if (run.phase !== 'finished' || pending(s) || id !== (s.last?.id ?? 0) + 1 ||
-      (against === 'rin' && !s.nori)) throw new Error('Invalid run.');
+      !eligible(s, run.distance, against) || run.strip !== stripFor(against)) throw new Error('Invalid run.');
   return { ...s, last: { id, car: s.active, distance: run.distance, against,
     total: run.player.finishMs!, rival: run.rival.finishMs!, claimed: false } };
 }
@@ -108,16 +137,27 @@ export function collect(s: Save, id: number): Save {
   return next;
 }
 
+// One saved anchor, one active contract. A capped return starts a fresh
+// cycle on collection. A normal collection keeps the unfinished fraction.
 export function production(s: Save, now: number) {
-  const rollback = !isEmpireTime(now) || now < s.seen;
-  return getBusinessProduction({ id: job.id, level: 1, managerHired: true,
-    startedAtMs: s.crewStart, bankedYen: 0 }, rollback ? -1 : now);
+  const { cycleMs, payoutYen } = jobs[s.job];
+  const running = s.crewStart !== null;
+  const clockError = !isEmpireTime(now) || now < s.seen || (s.crewStart !== null && now < s.crewStart);
+  const elapsed = clockError || s.crewStart === null ? 0 : Math.min(BUSINESS_STORAGE_MS, now - s.crewStart);
+  const full = elapsed === BUSINESS_STORAGE_MS;
+  const partial = elapsed % cycleMs;
+  return { running, clockError, full, amountYen: Math.floor(elapsed / cycleMs) * payoutYen,
+    percent: full ? 100 : 100 * partial / cycleMs, remainingMs: cycleMs - partial,
+    nextAnchorMs: full ? now : now - partial };
 }
-export function crew(s: Save, now: number): Save {
+
+export function crew(s: Save, now: number, requested: Job = s.job): Save {
   if (!s.nori) throw new Error('Beat Nori on the strip to unlock this job.');
+  if (requested === 'freight' && !s.rin) throw new Error('Beat Rin first.');
   const row = production(s, now);
-  if (!isEmpireTime(now) || now < s.seen || row.clockError) throw new Error('Check device time.');
-  if (s.crewStart === null) return { ...s, crewStart: now, seen: now };
-  if (!row.amountYen) throw new Error('No completed orders.');
-  return { ...s, crewStart: row.nextAnchorMs, cash: s.cash + row.amountYen, seen: now };
+  if (row.clockError) throw new Error('Check device time.');
+  const restart = !row.running || requested !== s.job;
+  if (!restart && !row.amountYen) throw new Error('No completed orders.');
+  return { ...s, job: requested, crewStart: restart ? now : row.nextAnchorMs,
+    cash: s.cash + row.amountYen, seen: now };
 }

@@ -1,5 +1,5 @@
 // Bundle a self-contained offline page. The Pages build and its dist/ stay separate.
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, mkdir, writeFile } from 'node:fs/promises';
 import { build } from 'vite';
 
 const root = 'drag-lab';
@@ -18,5 +18,8 @@ const page = (await readFile(root + '/index.html', 'utf8'))
   .replace('<script type="module" src="./main.ts"></script>', () => `<script>${js}</script>`);
 await mkdir(root + '/dist', { recursive: true });
 await writeFile(root + '/dist/index.html', page);
-console.log('Open drag-lab/dist/index.html');
+console.log('Local start: node drag-lab/dist/start.cjs');
 await import('./board.mjs');
+await copyFile(root + '/start.cjs', root + '/dist/start.cjs');
+const cmd = await readFile(root + '/Start.cmd', 'utf8');
+await writeFile(root + '/dist/Start.cmd', cmd.replace(/\r?\n/g, '\r\n'));

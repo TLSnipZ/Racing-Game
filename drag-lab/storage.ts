@@ -1,17 +1,22 @@
 import { carIds } from './cars';
-import { options, slots, type Save } from './game';
+import { eligible, options, slots, type Save } from './game';
 import { isEmpireTime } from '../src/domain/empireProduction';
 
-export const KEY = 'kagehama:drag-lab:v1';
-const invalid = 'Unrecognized lab save. Reset the test save to start over.';
+export const LEGACY = 'kagehama:drag-lab:v1';
+export const KEY = 'kagehama:drag-lab:v2';
+export const DEMO = 'kagehama:drag-lab:demo:v2';
+type Profile = typeof KEY | typeof DEMO;
+const invalid = 'Unrecognized lab save. Reset this profile to start over.';
 const natural = (n: number) => Number.isSafeInteger(n) && n >= 0;
 function valid(s: Save) {
-  if (!s || s.version !== 1 || !carIds.includes(s.active) || !s.garage?.[s.active] ||
+  if (!s || s.version !== 2 || !carIds.includes(s.active) || !s.garage?.[s.active] ||
       !natural(s.cash) || !isEmpireTime(s.seen) || typeof s.nori !== 'boolean' || typeof s.rin !== 'boolean' ||
-      (s.rin && !s.nori) || (s.crewStart !== null && (!s.nori || !isEmpireTime(s.crewStart) || s.crewStart > s.seen))) return false;
+      typeof s.mei !== 'boolean' || typeof s.kai !== 'boolean' || ((s.mei || s.kai) && !s.rin) ||
+      !['detail','freight'].includes(s.job) || (s.job === 'freight' && !s.rin) || (s.rin && !s.nori) ||
+      (s.crewStart !== null && (!s.nori || !isEmpireTime(s.crewStart) || s.crewStart > s.seen))) return false;
   const slip = s.last;
   if (slip !== null && (!slip || !natural(slip.id) || !carIds.includes(slip.car) || !s.garage[slip.car] ||
-      ![201,402].includes(slip.distance) || !['nori','rin'].includes(slip.against) ||
+      ![201,402].includes(slip.distance) || !eligible(s, slip.distance, slip.against) ||
       !natural(slip.total) || !natural(slip.rival) || typeof slip.claimed !== 'boolean')) return false;
   return Object.keys(s.garage).every(key => {
     const id = carIds.find(id => id === key);
@@ -23,22 +28,42 @@ function valid(s: Save) {
   });
 }
 
-export function read(storage: Storage): Save | null {
-  const raw = storage.getItem(KEY);
-  if (raw === null) return null;
+function parse(raw: string, legacy: boolean): Save {
   try {
-    const s = JSON.parse(raw);
+    let s = JSON.parse(raw);
+    if (legacy) {
+      if (s.version !== 1 || (s.last && !['nori','rin'].includes(s.last.against))) throw new Error(invalid);
+      s = { ...s, version: 2, job: 'detail', mei: false, kai: false };
+    }
     if (valid(s)) return s;
   } catch { /* Leave corrupt or newer data untouched. */ }
   throw new Error(invalid);
 }
 
-// Commit the wallet and its receipt/crew anchor in one storage write.
-// A stale tab must reload before it can apply changes.
-export function write(storage: Storage, previous: Save | null, next: Save, now: number): Save {
-  if (storage.getItem(KEY) !== (previous && JSON.stringify(previous))) throw new Error('Lab save changed. Reload this tab.');
+// Read v1 only for the initial normal import. It remains byte-for-byte intact
+// for DRAG-002. A reset marker prevents the old wallet being imported twice.
+export function read(storage: Storage, key: Profile = KEY): Save | null {
+  const raw = storage.getItem(key);
+  if (raw === 'null') return null;
+  if (raw !== null) return parse(raw, false);
+  if (key === DEMO) return null;
+  const old = storage.getItem(LEGACY);
+  if (old === null) return null;
+  const migrated = parse(old, true);
+  storage.setItem(KEY, JSON.stringify(migrated));
+  return migrated;
+}
+export function clearProfile(storage: Storage, key: Profile) {
+  if (key === KEY && storage.getItem(LEGACY) !== null) storage.setItem(KEY, 'null');
+  else storage.removeItem(key);
+}
+
+// Commit wallet and receipt/crew anchor together. Refuse stale tabs.
+export function write(storage: Storage, previous: Save | null, next: Save, now: number, key: Profile = KEY): Save {
+  const raw = storage.getItem(key);
+  if ((raw === 'null' ? null : raw) !== (previous && JSON.stringify(previous))) throw new Error('Lab save changed. Reload this tab.');
   const updated = { ...next, seen: isEmpireTime(now) ? Math.max(now, next.seen) : next.seen };
   if (!valid(updated)) throw new Error(invalid);
-  storage.setItem(KEY, JSON.stringify(updated));
+  storage.setItem(key, JSON.stringify(updated));
   return updated;
 }

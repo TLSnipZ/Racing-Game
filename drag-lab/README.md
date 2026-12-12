@@ -1,54 +1,66 @@
-# DRAG-002 · KAGEHAMA Drag Lab
+# DRAG-003 · Ironworks
 
-Lokaler Teststand auf DRAG-001, Commit `8a95389`. Die Menüs verwenden die englische Spielsprache. Alle Preise und Erträge gelten ausschließlich im Drag Lab.
+**Windows** · ZIP entpacken, **Start.cmd** doppelklicken oder im entpackten Ordner `node start.cjs` ausführen. Im Browser [Normal](http://127.0.0.1:4176/) oder [Demo](http://127.0.0.1:4176/?demo=1) öffnen. [Der kurze Testzettel](START.txt) führt in fünf Minuten durch Start, Reifenvergleich und Crew.
 
-## So startet Nico den Build
+Node.js 24 wurde unter Linux getestet. Ohne Node verwendet die Startdatei bei vorhandenem Python-Launcher `py -3 -m http.server 4176 --bind 127.0.0.1`. Beide Varianten laufen nur lokal. Strg+C beendet den Server. Zuvor den DRAG-002-Server auf demselben Port beenden.
 
-ZIP vollständig entpacken. Im Ordner mit `index.html` ein Terminal öffnen und folgenden Befehl ausführen.
+## Gegenüber DRAG-002
 
-```sh
-python3 -m http.server 4176 --bind 127.0.0.1
-```
+- Nach einem abgeholten Sieg über Rin öffnet **Garage → Ironworks** beide neuen Events. Die Garage bietet weiterhin den kostenlosen Dockyard an. Nori, Rin, Fahrzeugdesigns, Ampel, Eingaben, Schaltfenster und Schaltsperren bleiben wie zuvor.
+- **Foundry** führt 201 m auf losem Untergrund gegen Mei im Hoshino Pico RS. **Mill straight** führt 402 m auf trockenem Asphalt gegen Kai im Hoshino Tora 85. Die Kulisse zeigt Schmelzwerk, Kran, Förderbrücken und Spurbegrenzungen. Das Ergebnis zählt nach **Collect**. Jeder Zieleinlauf bringt mindestens ¥7.000, ein Sieg im Industrieviertel insgesamt ¥15.000.
+- Die Tuning-Vorschau rechnet mit den Strecken des gewählten Viertels. Zurück in die Garage geht es über **Garage**. Ein aktiver Versuch wird beim Verlassen abgebrochen. Die Leertaste oder die farbige Schaltfläche steuert Countdown, Launch, Hochschalten, Abholung und Rematch. **R** startet den Versuch vor der Abrechnung neu, solange kein Preisgeld offen ist.
+- **Mill freight** ist nach Rin der zweite Auftrag. Es gibt weiterhin einen Slot und Test-Yen als einzige Währung. Die Demo beginnt nach Rin mit freier Teilewahl, drei Autos und leerer Kasse. Sie ist über den Link im Spiel erreichbar.
 
-Unter Windows mit Python Launcher funktioniert auch `py -m http.server 4176 --bind 127.0.0.1`. Danach [Drag Lab öffnen](http://127.0.0.1:4176/). Der Server läuft lokal und endet mit Strg+C. Für den nächsten Test dasselbe Browserprofil und dieselbe Adresse verwenden. Die einzelne HTML-Datei enthält das ganze Spiel. Beim Doppelklick hängt die Verfügbarkeit des lokalen Speichers vom Browser ab.
+## Referenzläufe
 
-[Die Fahrzeugtafel](compare.html) zeigt die drei Seitenansichten klein und groß. Die SVG-Einzelteile liegen im Paket unter `art/`. [Grafikquellen und Erweiterung](ART.md).
+Die Zeit ab Grün enthält 0,200 s Reaktion. Der Test schaltet jeweils im ersten 5-ms-Schritt ab 6.500 U/min. Die KI reagiert wie bei DRAG-002 nach 0,480 s und schaltet bei 6.500 U/min. Ihre Werte sind fest. Meis Pico hat 105 PS, 890 kg und Grip 48. Kai verwendet das feste Tora-Rivalenprofil mit 122 PS, 980 kg und Grip 50. Keine Anpassung an Auto, Teile, Geld oder bisherigen Erfolg.
 
-## Spieltest vom leeren Save bis zum ersten Auftrag
-
-1. **Akari RZ-T** wählen. Jedes der drei Autos ist als erster Wagen kostenlos. In **Tuning** die Street Sport Tires auswählen. Bei ¥0 muss der Kauf scheitern. Die Vorschau zeigt beide Referenzzeiten.
-2. **Garage → 201 m → Enter strip** wählen. Leertaste drücken oder **Start run** antippen. Bei drei grünen Lampen nochmals drücken. Für einen absichtlich langsamen ersten Lauf im ersten Gang bleiben. Nach dem Zieleinlauf zeigt die Karte beide Zeiten, Reaktion, Zwischenzeit, Fahrzeit, Geschwindigkeit und Schaltqualität. Für die Platzierung zählt die Gesamtzeit ab Grün.
-3. Vor **Collect** neu laden. Die Garage bietet das offene Ergebnis weiter an. Einmal abholen und neu laden. Erwartet werden ¥7.000 und kein zweiter Abholknopf.
-4. **Tuning → Street Sport Tires → Buy & fit** für ¥6.500. Es bleiben ¥500. Mit **Stock → Fit free** zurückwechseln und die gekauften Reifen erneut kostenlos montieren.
-5. **Garage → 402 m → Enter strip**. Bei Grün starten, im grünen Bereich zwischen 6.100 und 6.800 U/min viermal schalten. Vollgas ist automatisch. Nori fährt 16,115 s. Bei 0,200 s Reaktion und Schaltpunkten um 6.500 U/min schafft der RZ-T mit den Reifen 15,745 s. Der Nori-Sieg bringt insgesamt ¥10.000. **Collect** schaltet **Crew** und **Rin · Boss** frei. Bei Niederlage ist ein erneuter Versuch kostenlos.
-6. **Garage → Crew → Start job**. East Ward Detail arbeitet für ¥300 pro 30 Sekunden. Währenddessen bleibt das Auto verfügbar. Nach gut 30 Sekunden neu laden. In der Garage erscheint die Rückkehrübersicht. Einmal abholen und unmittelbar neu laden. Erwartet werden ¥10.800, sofern kein weiterer Lauf oder Kauf dazwischenliegt.
-7. **Rin · Boss** aktiv schlagen und das Ergebnis abholen. Erst dann erscheint **Dockyard champion**. Ein Sieg bringt ¥15.000. Die Crew kann nur Test-Yen verdienen. Weitere Autos lassen sich über die Fahrzeugreihe in der Garage kaufen und wechseln. Teile bleiben beim jeweiligen Fahrzeug.
-
-**R** oder der Kreispfeil setzt einen Versuch zurück. **Rematch** startet nach dem Abholen einen neuen Countdown. Rotstart, vier Sekunden ohne Start nach Grün, Fokusverlust oder mehr als eine Sekunde ohne Aktualisierung beenden den Versuch ohne Anspruch. **Reset test save** mit Bestätigung löscht ausschließlich den lokalen Lab-Schlüssel.
-
-## Zwei vergleichbare Abstimmungen
-
-Akari RZ-T mit Serienreifen und Serienladedruck. Beide Getriebeoptionen kosten je ¥6.000. Die Vorschau fährt dieselbe Simulation mit 200 ms Reaktion und einem Schaltbefehl beim ersten 5-ms-Schritt ab 6.500 U/min.
-
-| Übersetzung | 201 m gesamt | 402 m gesamt |
+| Serienwagen | 201 m Foundry | 402 m Mill straight |
 |---|---:|---:|
-| Serie | 10,315 s | 15,865 s |
-| Short final drive | **10,180 s** | 16,000 s |
-| Long final drive | 10,335 s | **15,810 s** |
+| Hoshino Pico RS | 11,700 s | 15,970 s |
+| Hoshino Tora 85 | 11,585 s | 15,980 s |
+| Akari RZ-T | 11,500 s | 15,865 s |
+| Fester Gegner | Mei 11,980 s | Kai 16,050 s |
 
-Die kurze Übersetzung gibt bei geringer Geschwindigkeit mehr Zugkraft und erreicht früher den Begrenzer. Die lange Variante gewinnt bei höherem Tempo. Diese Kennlinien sind Testdaten in `simulation.ts`. Die Startampel, Schaltfenster und Schaltsperren aus DRAG-001 bleiben gleich. Die beiden Reifenoptionen und beide Übersetzungen passen auf alle drei Modelle. Nur der RZ-T kann den Ladedruck erhöhen.
+**Balance** · Alle drei Serienwagen können beide Events ohne weiteren Kauf gewinnen. Auf 402 m bleiben dem Serien-Tora im Referenzlauf nur 70 ms. Kai ist bei gleicher Distanz 225 ms langsamer als Rin. Die zweite Strecke soll einen Abstimmungsvergleich direkt nach dem Boss ermöglichen.
 
-## Speicherung und Grenzen
+Für den RZ-T bleiben im folgenden Vergleich jeweils alle anderen Teile serienmäßig.
 
-- Schlüssel `kagehama:drag-lab:v1` in localStorage. Tests verwenden einen isolierten Browserkontext und einen künstlichen Kontrollwert. Die Spielseite lädt ausschließlich lokale Daten und hat keinen Backend-Zugriff.
-- Ein beendeter Lauf speichert eine offene Ergebnisnummer. Abholen schreibt Zahlung, Freischaltung und Abholstatus zusammen. Nach einem Reload bleiben die Summenzeiten des offenen Laufs erhalten. Die detaillierte Zeitenkarte ist nur im aktuellen Lauf sichtbar.
-- Ein wiederholter Auftrag nutzt KAGEHAMAs reine Produktionsfunktion `getBusinessProduction` und die Konditionen von `ward-detail`. Maximal 960 Aufträge bzw. ¥288.000 stehen zur Abholung bereit. Nach Abholung zählt nur die Restzeit des offenen Auftrags weiter. Bei vollem Speicher startet die Zeit ab Abholung neu.
-- Bei einer Uhrzeit vor der gespeicherten Zeit ist die Crew-Abholung gesperrt. Dies ist ein lokaler Einzeltab-Prototyp mit Gerätezeit. Es gibt keinen Serverabgleich oder Schutz vor absichtlicher Save-Manipulation. Veraltete Schreibversuche werden gegen den zuletzt gelesenen Stand geprüft.
-- Der Test importiert die Starter, Teilewerte und Auftragsregeln aus dem Repository. Die Testkonten, festen Rivalen und Übersetzungen bleiben im Lab. Die Fahrzeugtests vergleichen alle drei Serienprofile mit `getVehicleRaceBuild`. Die Live-App, ihr Save und ihre Auszahlungen sind unberührt.
+| Änderung | 201 m | 402 m |
+|---|---:|---:|
+| Track Semi-Slicks | 10,800 s | 15,630 s |
+| Short final drive | 11,495 s | 16,000 s |
+| Long final drive | 11,485 s | 15,810 s |
 
-## Aus dem Repository bauen und prüfen
+Die Semi-Slicks gewinnen 700 ms auf dem losen Belag und 235 ms auf dem trockenen. Bei 0,750 s Reaktion verfehlt der Serien-RZ-T den kurzen Sieg mit 12,050 s. Zwischen kurzer und langer Übersetzung liegen auf 201 m nur 10 ms, auf 402 m dagegen 190 ms. Diese Zeiten kommen aus derselben Simulation wie die spielbaren Läufe. Für beide Spuren gilt auf der Foundry dieselbe Traktionsgrenze von 65 % des trockenen Werts plus 0,02 pro Grip-Punkt über 50 bzw. entsprechend weniger unter 50. Die übrigen Strecken behalten die trockene Kennlinie.
 
-Node 24 im Stammverzeichnis verwenden. Der Build erzeugt `drag-lab/dist/index.html`, `compare.html` und sechs transparente SVGs. Für Entwicklung ist `npm run drag:dev` verfügbar.
+## Crew
+
+| Wiederholbarer Auftrag | Zyklus | Netto | Nach 90 s | Nach 1 h | Grenze bei 8 h |
+|---|---:|---:|---:|---:|---:|
+| East Ward Detail | 30 s | ¥300 | ¥900 | ¥36.000 | ¥288.000 |
+| Mill freight | 120 s | ¥1.800 | ¥0 | ¥54.000 | ¥432.000 |
+
+Eine Auswahl zeigt die Konditionen. Erst die Bestätigung wechselt den Auftrag. Wechsel rechnet fertige Zyklen zum bisherigen Satz ab und verwirft den angefangenen Zyklus. Normale Abholung erhält den Rest. Am Acht-Stunden-Limit startet die nächste Frist ab Abholung. Die Crew benötigt kein Auto und erringt keine Rennsiege. Eine Uhrzeit vor der gespeicherten Zeit sperrt die Abholung.
+
+## Spielstände und Rückfall
+
+DRAG-003 basiert auf dem lokalen DRAG-002-Commit `d5d34fb`. Der erste normale Aufruf kopiert den validierten Stand aus `kagehama:drag-lab:v1` nach `kagehama:drag-lab:v2`. Der alte Schlüssel bleibt unverändert. Geld, Besitz, Teile, aktives Auto, Ergebnisse und Freischaltungen bleiben erhalten. Ein laufender Auftrag wird mit derselben Startzeit als East Ward Detail fortgeführt. Ein offener Sieg über Rin wird erst durch Abholung wirksam.
+
+**Reset test save** setzt den normalen v2-Stand zurück. Bei vorhandenem v1-Stand verhindert ein Leerwert den automatischen Wiederimport. Die Demo liest und schreibt nur `kagehama:drag-lab:demo:v2`. **Restart demo** stellt ihren Ausgangszustand wieder her. Der echte KAGEHAMA-Save wird von keiner der beiden Seiten benutzt.
+
+Für den Rückfall den Server beenden und DRAG-002.zip wie bisher starten. Beide Fassungen entwickeln ihren Fortschritt nach der ersten Übernahme getrennt.
+
+## Bekannte Grenzen
+
+- Der Speicher hängt an Browserprofil und Adresse. `localhost`, `127.0.0.1`, andere Ports und direkt geöffnete Dateien haben getrennte Speicher. In einem privaten Fenster kann Fortschritt beim Schließen verloren gehen.
+- Offene Resultate bleiben mit beiden Gesamtzeiten erhalten. Die vollständige Zeitenkarte und ein laufender Versuch werden nach Reload nicht rekonstruiert.
+- Nur einen Spieltab pro Profil verwenden. Veraltete Schreibversuche werden abgewiesen. Die Gerätezeit ist die einzige Uhr für die Crew.
+- Windows und ein physisches Mobilgerät standen nicht zur Verfügung. Die Startdatei wurde geprüft, der Node-Server mit Chromium unter Linux ausgeführt. Der Mobiltest verwendet Touch-Emulation.
+
+## Entwicklung und Prüfnachweis
+
+Im Repository mit Node 24 ausführen.
 
 ```sh
 npm install --no-package-lock
@@ -56,12 +68,9 @@ npm run drag:build
 npm run drag:test
 npx playwright install chromium
 npm run drag:e2e
-npm test
-npm run build
+node drag-lab/dist/start.cjs
 ```
 
-Mit vorhandenem Chromium lässt sich der Installationsschritt überspringen, hier mit `CHROMIUM_PATH=/usr/bin/chromium npm run drag:e2e`.
+Alternativ für vorhandenes Chromium unter Linux `CHROMIUM_PATH=/usr/bin/chromium npm run drag:e2e`. Die Tests verwenden kontrollierte Uhren. Die drei Dateien unter `drag-lab/fixtures/` sind Browser-Exporte aus der unveränderten DRAG-002-HTML-Datei mit SHA-256 `8898bcc15f6afd7dcbb151fc2ecd7c9b798a979b4a1f0a37bb48546ed77429e3`. Sie decken den Zustand vor Rin, die offene Boss-Auszahlung und den Champion mit drei Autos ab.
 
-- 23 Lab-Tests prüfen die ursprünglichen Eingabefolgen bei 30, 60, 120 und 144 FPS sowie unregelmäßigen Abständen, Neustart, Unterbrechung, Fahrzeugwerte, Teile, Freischaltungen, Zahlungen und Uhrgrenzen.
-- Vier Chromium-Tests prüfen Desktop und Touch-Emulation. Sie verwenden eine kontrollierte Uhr für reproduzierbare Eingaben, Reloads, zurückgestellte Zeit und mehrere simulierte Offline-Tage. Der Weg führt über den ersten Auftrag bis zum Boss, Fahrzeugwechsel und isolierten Reset.
-- Die 807 bisherigen Unit-Tests und der reguläre Produktionsbuild wurden zusätzlich ausgeführt. Die Testversion bleibt außerhalb des normalen Build-Verzeichnisses.
+Die bisherigen Prüfungen für Bildrate, Eingaben, Reset, Unterbrechung, Altstrecken und Auszahlung bleiben erhalten. Der erwartete Speicherschlüssel und die absichtlich unbekannte Testversion folgen dem neuen Schema. Die zusätzlichen Tests prüfen Referenzzeiten, Freischaltung, Übernahme, Auftragswechsel, Reload und getrennte Profile. [Fahrzeugquellen](ART.md) und [Vergleichstafel](compare.html) bleiben im Paket.

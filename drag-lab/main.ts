@@ -1,7 +1,7 @@
 import { createScene } from './scene';
 import { GREEN_MS, Run, SHIFT_MAX, SHIFT_MIN, TOP_GEAR, rpm, type Distance } from './simulation';
 import { ready } from './sprites';
-import { makeRun, models, pending, prize, rivals, type RivalId } from './game';
+import { courses, stripFor, makeRun, models, pending, prize, rivals, type RivalId } from './game';
 import { claim, current, el, init, record, seconds, showGarage, yen } from './lab';
 
 let length: Distance = 402;
@@ -115,7 +115,7 @@ function render() {
     staged: green ? 'Launch now!' : 'Wait for three green lights. An early launch ends the run.',
     racing: 'Full throttle is automatic. Shift up between 6,100 and 6,800 RPM.',
     finished: due ? 'Collect ' + yen(prize(due)) + ' in your test save.' :
-      saved ? 'Paid · ' + yen(prize(current().last!)) + (current().nori ? ' · Crew available in garage.' : ' · Tune in the garage or try again.') :
+      saved ? 'Paid · ' + yen(prize(current().last!)) + (against === 'rin' && current().rin ? ' · Ironworks open in garage.' : current().nori ? ' · Crew available in garage.' : ' · Tune in the garage or try again.') :
         'Save failed. Reload the test build before continuing.',
     interrupted: 'The run stopped while you were away. Rematch to try again.',
     foul: 'You launched too early. Wait for all three lights to turn green.',
@@ -187,6 +187,9 @@ ready.then(render);
 init((distance, rival) => {
   length = distance;
   against = rival;
+  const course = courses[stripFor(rival)];
+  document.querySelectorAll('.course').forEach(node => node.textContent = course.name);
+  document.querySelector('canvas')!.ariaLabel = course.name + ' · ' + distance + ' m · ' + course.note;
   document.querySelectorAll('.length').forEach(node => node.textContent = String(distance));
   label('starter', models[current().active].name);
   label('opponent', rivals[rival].vehicleName);

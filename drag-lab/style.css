@@ -422,3 +422,60 @@ form { margin-top: 16px }
   body:has(#strip:not([hidden])) h1 span { display: none }
   #home .choices button { padding: 10px 3px; font-size: 10px }
 }
+
+.profiles {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -4px 0 12px;
+  min-height: 36px;
+  color: #b7bbcc;
+  font: bold 12px monospace;
+  text-transform: uppercase;
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+#profile-link { color: var(--cyan); text-decoration: none; padding: 12px 0 12px 6px }
+#profile-link:hover { text-decoration: underline }
+.industrial { --accent: #ffb346 }
+.industrial .setup {
+  background: linear-gradient(120deg,#1d2c37,#151922);
+  border-color: #455660;
+}
+.industrial .bay .studio {
+  background:
+    linear-gradient(transparent 79%, #c3ecf577 79.3%, #57828a55 79.6%, #0c1920 98%),
+    radial-gradient(ellipse at 60% 83%,#42606b, #142634 70%);
+}
+.industrial .bay .studio::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 21%;
+  height: 12px;
+  background: repeating-linear-gradient(-55deg,#f3b651 0 9px,#131d25 9px 18px);
+}
+#home .districts { margin-bottom: 4px }
+#home .districts button[aria-pressed=true], #home.industrial button[aria-pressed=true] {
+  border-color: #ffb346;
+  color: #ffbf65;
+  background: #30291f;
+}
+.track-tip { color: #ffcf95 }
+#home .job-list button { display: grid; padding: 14px 6px; gap: 7px }
+#home .job-list small { color: #f3e7d2 }
+.contract { max-width: 640px }
+@media (max-width: 720px) {
+  .profiles { font-size: 10px; padding-top: 0; margin-bottom: 4px }
+  #home .job-list button { font-size: 10px }
+  .industrial .setup { gap: 6px }
+  .industrial .setup h2 { margin: 0 }
+}
+
+@media (max-width: 440px) {
+  body.demo:has(#strip:not([hidden])) h1 span { display: inline; padding-left: 5px; margin-left: 5px }
+}
+@media (max-width: 360px) {
+  body.demo:has(#strip:not([hidden])) .mark { display: none }
+}
