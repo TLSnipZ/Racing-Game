@@ -1,5 +1,7 @@
+import { empty, install, mods, prices, cost, type Mod } from './custom';
+import { designs } from './finishers';
 import { drawTrack, landscapeReady } from './tracks';
-import { garagePhoto, parked } from './sprites';
+import { garagePhoto, parked, ready, setDress } from './sprites';
 import { carIds, profiles, type CarId } from './cars';
 import { collect, crew, finish, fit, jobs, models, options, parts, pending, prize, production, rivals,
   courses, eligible, demoStart, industrialRival, select, setup, slots, start, stripFor, type Job, type Part, type RivalId, type Save, type Slot } from './game';
@@ -10,7 +12,8 @@ export const el = (id: string) => document.getElementById(id)!;
 export const yen = (n: number) => '¥' + n.toLocaleString('en-US');
 export const seconds = (ms: number) => (ms / 1000).toFixed(3);
 const home = el('home');
-type View = 'tracks' | 'garage' | 'tuning' | 'crew';
+let draft: Mod[]=[];
+type View = 'style' | 'tracks' | 'garage' | 'tuning' | 'crew';
 let view: View = 'garage';
 let save: Save | null = null;
 let distance: Distance = 402;
@@ -146,7 +149,7 @@ function garage(s: Save) {
     <div class="goal"><b>${s.rin ? '03' : s.nori ? '02' : '01'}</b> ${nextGoal(s)}
     ${s.last ? `<span>Last · ${s.last.distance} m &nbsp; ${seconds(s.last.total)} s</span>` : ''}</div>
     <div class="fleet">${carIds.map(key => `<button data-car="${key}" ${active(id === key)}>
-      ${parked(key)}<span>${models[key].name}<small>${key === id ? 'Active' : s.garage[key] ? 'Drive' : 'Buy · '+yen(models[key].priceYen)}</small></span></button>`).join('')}</div>`;
+      ${parked(key,false,true)}<span>${models[key].name}<small>${key === id ? 'Active' : s.garage[key] ? 'Drive' : 'Buy · '+yen(models[key].priceYen)}</small></span></button>`).join('')}</div>`;
 }
 
 function tuning(s: Save) {
@@ -165,7 +168,7 @@ function tuning(s: Save) {
         return `<button data-slot="${slot}" data-part="${part ?? ''}" class="${fitted ? 'fitted' : ''}" ${active(preview?.slot === slot && preview.part === part)}>
           ${partName(part)}<small>${fitted ? '✓ Fitted' : preview?.slot === slot && preview.part === part ? 'Preview · '+price : price}</small></button>`;
       }).join('')}</div>`).join('')}
-    </article><article class="panel quote" aria-live="polite"><small>${industrial() ? 'Ironworks' : 'Dockyard'} · Setup preview</small>${parked(s.active)}
+    </article><article class="panel quote" aria-live="polite"><small>${industrial() ? 'Ironworks' : 'Dockyard'} · Setup preview</small>${parked(s.active,false,true)}
       <div class="compare">${preview ? `<div><small>Current</small><b>${from}</b></div><i>→</i><div><small>Preview</small><b>${to}</b></div>` : '<b>Select a part to compare</b>'}</div>
       ${changed ? `<p class="change">${changed.part ? parts[changed.part].detail : 'Restore stock '+slotName[changed.slot]}</p>` : ''}
       <table><thead><tr><th>Strip</th><th>Current</th><th>Preview</th></tr></thead><tbody>
@@ -214,8 +217,26 @@ function updateCrew() {
   (el('crew-action') as HTMLButtonElement).disabled = p.clockError || (p.running && !switching && !p.amountYen);
 }
 
+function stylePanel(s:Save){
+  const id=s.active,d=s.garage[id]!.dress??empty;
+  const price=cost(d,draft);
+  const locked=draft.includes('signature')&&!d.owned.includes('signature');
+  const same=mods.every(k=>draft.includes(k)===d.fitted.includes(k));
+  return `<div class="atelier"><section class="bay panel">
+    <div class="studio">${garagePhoto(id)}</div>
+    <div class="side-look"><small>${models[id].name} · Preview</small>${parked(id,false,true)}</div></section>
+    <section class="parts-look"><h2>Street works</h2>
+    ${mods.map((k,i)=>`<button data-mod="${k}" aria-pressed="${draft.includes(k)}">
+    <span><small>${['Street / Paint','Street / Wheels','Street / Stance','Sport / Sills','Signature'][i]}</small>${designs[id].labels[i]}</span>
+    <span>${draft.includes(k)?'✓ ':''}${d.fitted.includes(k)?'Fitted':d.owned.includes(k)?'Owned':k==='signature'?'Win a rival race':yen(prices[k])}</span></button>`).join('')}
+    <small aria-live="polite">${locked?'Win a ranked race in this car to unlock Signature.':price>s.cash?'Not enough test yen. Preview only.':'Visual only · Stock performance retained'}</small>
+    <div><button id="stock">Stock</button><button data-view="garage" id="cancel">Cancel</button>
+    <button class="primary" id="apply" ${locked||same||price>s.cash?'disabled':''}>${price?'Buy '+yen(price):'Apply'}</button></div></section></div>`;
+}
+ready.then(()=>{if(view==='style'||carIds.some(id=>save?.garage[id]?.dress?.fitted.length))paint()});
 function paint(fittedSlot?: Slot) {
   const s = save;
+  for(const id of carIds)setDress(id,s?.active===id&&view==='style'?draft:s?.garage[id]?.dress?.fitted??[]);
   const slip = s && pending(s);
   const focus = document.activeElement;
   const key = focus instanceof HTMLButtonElement && home.contains(focus) ?
@@ -228,11 +249,12 @@ function paint(fittedSlot?: Slot) {
     <nav><button data-view="garage" ${active(view === 'garage')}>Garage</button>
     <button data-view="tracks" ${active(view === 'tracks')}>Race</button>
     <button data-view="tuning" ${active(view === 'tuning')}>Tuning</button>
+    <button data-view="style" ${active(view==='style')}>Style</button>
     ${s.nori ? `<button data-view="crew" ${active(view === 'crew')}>Crew</button>` : ''}</nav>
     ${slip ? `<div class="due">Run #${slip.id} · ${slip.distance} m · ${seconds(slip.total)} s vs. ${rivals[slip.against].name} ${seconds(slip.rival)} s
       <button data-claim="${slip.id}" class="primary">Collect ${yen(prize(slip))}</button></div>` : ''}
     ${s.crewStart !== null && view !== 'crew' ? '<button data-view="crew" id="bank"></button>' : ''}
-    ${view === 'garage' ? garage(s) : view === 'tracks' ? raceMenu(s,true) : view === 'tuning' ? tuning(s) : crewPanel(s)}`) +
+    ${view === 'garage' ? garage(s) : view === 'tracks' ? raceMenu(s,true) : view === 'tuning' ? tuning(s) : view==='style'?stylePanel(s):crewPanel(s)}`) +
     `<div class="footnote"><small>Drag Lab &nbsp; / &nbsp; ${s ? 'Test save · Local only' : 'Isolated test build'}</small>
     ${s || failed ? `<button id="erase">${demo ? 'Restart demo' : 'Reset test save'}</button>` : ''}</div>`;
   updateCrew();
@@ -314,10 +336,17 @@ export function init(openStrip: (distance: Distance, against: RivalId, free: boo
       if (!save) return;
       if (d.view) {
         view = d.view as View;
+        draft=[...(save.garage[save.active]!.dress?.fitted??[])];
         if (view === 'crew') selectedJob = save.job;
         preview = null;
         window.scrollTo(0,0);
       }
+      if(d.mod){
+        const k=d.mod as Mod;
+        draft=draft.includes(k)?draft.filter(x=>x!==k):[...draft,k];
+      }
+      if(button.id==='stock')draft=[];
+      if(button.id==='apply'){commit(install(save,draft));view='garage';window.scrollTo(0,0)}
       if (d.track) {
         if (d.track === 'dockyard') enterDistrict(false);
         else {

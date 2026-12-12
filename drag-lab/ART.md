@@ -42,3 +42,25 @@ Die neuen Motive stammen aus der OpenAI-Bildgenerierung für diesen Build. Die W
 | Vordere Leitplanke und Reflektoren | 1,360 |
 
 Die Panoramen haben Überstand. Die synchron wiederholten Puffer für Straße und Leitplanken haben ganzzahlige Abmessungen, einen gemeinsamen gerundeten Ursprung je Ebene und bündige Kanten. Das Asphaltmuster wechselt an der Naht die Richtung. Der Streckenname auf Höhe der hinteren Leitplanke bleibt im Bild und blendet vor dem Zielpfosten aus. Fahrzeuge und Messlinien folgen der unveränderten Projektion in `presentation.ts`. Die Einstellung für reduzierte Bewegung hält die dekorativen Ebenen an und dämpft die Textur des weiterhin weltfesten Asphalts.
+
+## DRAG-006B / Style
+
+The original 005E photos, cutouts, track imagery and wheel anchors stay
+unchanged. No additional image files or third-party models are required.
+The canvas compositor in finishers.ts derives paint coverage from the
+model's hue and local exclusions. It keeps the neutral component of each
+pixel and recolours the chromatic component so specular highlights survive.
+The five independently selectable changes are generated at menu time.
+Wheel ellipses and sill paths use half-resolution source coordinates. The
+race projection uses cars.ts for both hubs and the contact plane, even
+with the body lowered. Signature graphics use axle-relative coordinates
+and each body's paint mask. The garage uses a separate projection of
+the same pattern. These are 2D composites, not editable 3D geometry.
+The player sprite is cached in sprites.ts, separate from rival liveries.
+
+To verify from the repository root, run npm run drag:build, then
+node drag-lab/pages.cjs, npm run drag:test and npm run drag:e2e.
+Set CHROMIUM_PATH to a local Chromium executable if needed. Run
+node drag-lab/practice-check.mjs and node drag-lab/style-check.mjs
+against the packaged file. SHOTS can name an output directory for
+the latter. Both accept --public after deployment.

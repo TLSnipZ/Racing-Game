@@ -1,4 +1,4 @@
-DRAG-006A   |   Garage, Race und HUD
+DRAG-006B   |   Garage, Race und HUD + Style
 
 ZIP vollständig entpacken. Einen eventuell laufenden Server auf Port 4176
 mit Strg+C beenden. Start.cmd doppelklicken und das Fenster offen lassen.
@@ -26,3 +26,8 @@ Normalspiel und Demo verwenden getrennte lokale Teststände. A und B teilen
 sich unter derselben Adresse diese Stände. Für einen unabhängigen Vergleich
 unterschiedliche Browserprofile verwenden. Ein Reset betrifft nur das aktuelle
 Testprofil. Die Seite auf GitHub Pages hat einen eigenen Browser-Speicher.
+
+4. Unter Style Lack, Felgen, Höhe und Schweller kombinieren. Cancel verwirft
+   die Vorschau. Buy kauft nur neue Teile. Stock und Apply rüsten zurück.
+   Für Signature mit dem jeweiligen Auto ein Rivalenrennen gewinnen und
+   das Preisgeld abholen. Danach in Style kostenlos auswählen und anwenden.

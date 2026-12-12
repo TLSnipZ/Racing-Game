@@ -1,3 +1,5 @@
+import { finishImage } from './finishers';
+import type { Mod } from './custom';
 import { carIds, profiles, type CarId } from './cars';
 import pico from './art/pico-rs.webp';
 import tora from './art/tora-85.webp';
@@ -20,10 +22,10 @@ const photos = {
   'rz-t': [link(akari),link(akariBay)],
 };
 export function garagePhoto(id: CarId) {
-  return `<img class="workshop" alt="" data-model="${id}" src="${photos[id][1]}">`;
+  return `<img class="workshop" alt="" data-model="${id}" src="${styles.get(id)?.bay??photos[id][1]}">`;
 }
-export function parked(id: CarId, alternate = false) {
-  return `<span class="profile${alternate ? ' alternate' : ''}"><img alt="" src="${photos[id][0]}"></span>`;
+export function parked(id: CarId, alternate = false, personal = false) {
+  return `<span class="profile${alternate ? ' alternate' : ''}"><img alt="" src="${personal&&styles.get(id)?.side||photos[id][0]}"></span>`;
 }
 
 function surface(w: number, h: number) {
@@ -35,7 +37,7 @@ function surface(w: number, h: number) {
 
 // Split the alloy faces from the photograph once. The tire, arch and a
 // stationary rotor with its coloured brake caliper stay on the body.
-function split(image: HTMLImageElement, id: CarId, alternate: boolean) {
+function split(image: HTMLImageElement|HTMLCanvasElement, id: CarId, alternate: boolean, alloy=false) {
   const {rear, front, hub, rim} = profiles[id];
   const body = surface(724,241);
   body.imageSmoothingQuality = 'high';
@@ -65,7 +67,7 @@ function split(image: HTMLImageElement, id: CarId, alternate: boolean) {
         data[i+3] = red > green*1.5 ? 0 : (Math.min(green,blue)-63)*9;
       }
     }
-    wheel.putImageData(pixels,0,0);
+    if(!alloy)wheel.putImageData(pixels,0,0);
     const face = surface(96,96);
     face.imageSmoothingQuality='high';
     face.drawImage(wheel.canvas,0,0,96,96);
@@ -74,16 +76,30 @@ function split(image: HTMLImageElement, id: CarId, alternate: boolean) {
   return {body:body.canvas,wheels};
 }
 const layers = new Map<CarId, ReturnType<typeof split>[]>();
+const bases=new Map<CarId,HTMLImageElement[]>();
+const styles=new Map<CarId,{key:string,bay:string,side:string,layer:ReturnType<typeof split>}>();
+export function setDress(id:CarId,list:Mod[]){
+  if(!list.length){styles.delete(id);return}
+  const key=list.join(',');
+  const base=bases.get(id);
+  if(!base||styles.get(id)?.key===key)return;
+  const side=finishImage(base[0],id,list,false);
+  const bay=finishImage(base[1],id,list,true);
+  styles.set(id,{key,bay:bay.toDataURL('image/webp',.94),side:side.toDataURL(),layer:split(side,id,false,list.includes('rims'))});
+}
 export const ready = Promise.all(carIds.map(async id => {
   const img = new Image();
   img.src=photos[id][0];
-  await img.decode();
+  const bay=new Image();
+  bay.src=photos[id][1];
+  await Promise.all([img.decode(),bay.decode()]);
+  bases.set(id,[img,bay]);
   layers.set(id,[split(img,id,false),split(img,id,true)]);
 }));
 
 // (0,0) is always the nose projected onto the tire contact plane.
-export function drawCar(c: CanvasRenderingContext2D, id: CarId, angle: number, mirrorMatch: boolean) {
-  const layer = layers.get(id)?.[Number(mirrorMatch)];
+export function drawCar(c: CanvasRenderingContext2D, id: CarId, angle: number, mirrorMatch: boolean, player=false) {
+  const layer = player&&styles.get(id)?.layer || layers.get(id)?.[Number(mirrorMatch)];
   if (!layer) return;
   const { nose, tail, ground, hub, rim, lamp, length } = profiles[id];
   const scale = .128*length/(nose-tail);

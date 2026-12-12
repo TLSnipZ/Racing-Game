@@ -1,3 +1,4 @@
+import { unlock, type Dress } from './custom';
 import { STARTER_CARS } from '../src/data/starters';
 import { findPart } from '../src/data/parts';
 import { BUSINESS_STORAGE_MS, findBusiness } from '../src/data/businesses';
@@ -43,7 +44,7 @@ export const parts = {
 } as const;
 export type Part = keyof typeof parts;
 export type Slot = typeof parts[Part]['slot'];
-export type GarageCar = { owned: Part[]; fitted: Partial<Record<Slot, Part>> };
+export type GarageCar = { dress?: Dress; owned: Part[]; fitted: Partial<Record<Slot, Part>> };
 export const slots = (id: CarId): Slot[] => id === 'rz-t' ? ['tires','ratio','boost'] : ['tires','ratio'];
 export const options = (slot: Slot) => (Object.keys(parts) as Part[]).filter(key => parts[key].slot === slot);
 
@@ -84,7 +85,7 @@ export function fit(s: Save, slot: Slot, part?: Part): Save {
   const fitted = { ...car.fitted };
   if (part) fitted[slot] = part;
   else delete fitted[slot];
-  const next = { fitted, owned: purchase ? [...car.owned, purchase] : car.owned };
+  const next = { ...car, fitted, owned: purchase ? [...car.owned, purchase] : car.owned };
   return { ...s, cash: s.cash - price, garage: { ...s.garage, [s.active]: next } };
 }
 
@@ -142,7 +143,7 @@ export function collect(s: Save, id: number): Save {
   const slip = pending(s);
   if (!slip || slip.id !== id) throw new Error('Result already collected.');
   const next = { ...s, cash: s.cash + prize(slip), last: { ...slip, claimed: true } };
-  if (slip.total < slip.rival) next[slip.against] = true;
+  if (slip.total < slip.rival) { next[slip.against] = true; unlock(next,slip.car); }
   return next;
 }
 

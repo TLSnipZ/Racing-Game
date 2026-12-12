@@ -119,3 +119,36 @@ it('rejects training receipts even after the corresponding rival has been unlock
     }
   }
 });
+
+import { install, mods, validDress } from './custom';
+describe.each(carIds)('%s appearance',id=>{
+  it('keeps stock saves readable and unlocks only for the winning car',()=>{
+    const s=start(id);
+    const raw=JSON.stringify(s);
+    expect(read({getItem:()=>raw} as unknown as Storage)).toEqual(s);
+    expect(()=>install(s,['signature'])).toThrow('Win');
+    expect(()=>install(s,['paint'])).toThrow('Not enough');
+    const due=finish(s,race(s,402),'nori',1);
+    const other=carIds.find(key=>key!==id)!;
+    const paid=collect({...due,active:other,garage:{...due.garage,...start(other).garage}},1);
+    expect(paid.garage[id]?.dress?.owned).toEqual(['signature']);
+    expect(paid.garage[other]?.dress).toBeUndefined();
+    expect(JSON.stringify(s)).toEqual(raw);
+    expect(()=>collect(paid,1)).toThrow();
+  });
+  it('charges once, preserves performance parts and gives identical slips',()=>{
+    const starter=start(id);
+    const s=collect(finish(starter,race(starter,402),'nori',1),1);
+    const full=install(s,mods);
+    expect(full.cash).toBe(0);
+    expect(install(install(full,[]),mods)).toEqual(full);
+    expect(fit(full,'tires').garage[id]?.dress).toEqual(full.garage[id]?.dress);
+    expect(validDress({owned:[],fitted:['low']})).toBe(false);
+    for(const distance of [201,402] as const){
+      const drive=(save:Save)=>collect(finish(save,race(save,distance),'nori',2),2);
+      const stock=drive(s),styled=drive(full);
+      expect(stock.last).toEqual(styled.last);
+      expect(stock.cash-s.cash).toEqual(styled.cash-full.cash);
+    }
+  });
+});

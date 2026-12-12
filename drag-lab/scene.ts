@@ -56,7 +56,7 @@ export function createScene(canvas: HTMLCanvasElement) {
       c.save();
       c.translate(x, y);
       c.scale(size, size);
-      drawCar(c, id, axle.angle, index === 1 && playerId === rivalId);
+      drawCar(c, id, axle.angle, index === 1 && playerId === rivalId, index === 0);
       c.restore();
     }
     vehicle(rivalId,1,rivalX,196,scale*.82,view.rival);

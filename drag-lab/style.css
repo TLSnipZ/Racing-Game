@@ -842,3 +842,22 @@ main { padding-top:clamp(10px,2.4vh,24px) }
   .gear {margin-left:3px}
 }
 .tools #leave #back-label {display:inline}
+.atelier{display:grid;grid-template-columns:1.75fr 1fr;gap:22px;align-items:start}
+.side-look,.parts-look>button,.parts-look>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.side-look{padding:0 5%;background:#151b23}
+.side-look .profile{width:min(55%,245px)}
+.parts-look{display:grid;gap:7px}
+.parts-look>button{padding:10px 14px;text-align:left;background:#181f28;border:0;border-left:3px solid transparent}
+.parts-look>button[aria-pressed=true]{border-color:#ffbf67;background:#41322a}
+.parts-look>button span+span{font-size:13px;color:#ffd69e}
+.parts-look small{display:block}
+.parts-look>div .primary{flex:1}
+@media(max-width:820px){
+.atelier{grid-template-columns:1fr;gap:9px}
+.parts-look{gap:4px}
+.parts-look>button{padding:5px 10px}
+.parts-look h2{display:none}
+.parts-look>div button{padding-inline:8px}
+#home nav{gap:4px}
+#home nav button{font-size:15px;letter-spacing:0}
+}
