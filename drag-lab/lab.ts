@@ -220,6 +220,15 @@ export function init(openStrip: (distance: Distance, against: RivalId) => void) 
       distance = save.last.distance;
       against = save.last.against;
     } else if (demo) enterDistrict(true);
+    // Demo links only select an existing event. Never change the garage or the save.
+    if (demo && save?.rin) {
+      const track = new URLSearchParams(location.search).get('track');
+      if (track === 'dockyard' || track === 'foundry') enterDistrict(track === 'foundry');
+      if (track === 'mill') {
+        distance = 402;
+        against = industrialRival(distance);
+      }
+    }
     if (save && save.crewStart !== null && Date.now() > save.seen) commit(save);
   });
   paint();

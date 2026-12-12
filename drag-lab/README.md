@@ -1,66 +1,36 @@
-# DRAG-005B · Drei Starter und Foundry
+# DRAG-005E · Dockyard, Foundry und Mill Straight
 
-**Windows** · ZIP vollständig entpacken, einen alten Testserver auf Port 4176 beenden, **Start.cmd** doppelklicken und das Fenster offen lassen. Alternativ im entpackten Ordner `node start.cjs` ausführen. [Industrie-Demo](http://127.0.0.1:4176/?demo=1) oder [Normalspiel](http://127.0.0.1:4176/) öffnen. Strg+C beendet den Server. Node 24 genügt, alternativ nutzt die Startdatei den Windows-Launcher für Python 3.
+[Normalstart](https://tlsnipz.github.io/Racing-Game/) · [Dockyard](https://tlsnipz.github.io/Racing-Game/?demo=1&track=dockyard) · [Foundry](https://tlsnipz.github.io/Racing-Game/?demo=1&track=foundry) · [Mill Straight](https://tlsnipz.github.io/Racing-Game/?demo=1&track=mill)
 
-[Kurztest](START.txt) · [Fuhrpark in Spielgröße](Fuhrpark.png) · [A/B-Clip](Foundry-AB.mp4) · [Herkunft und Ankerpunkte](ART.md)
+Die drei Direktlinks wählen ein vorhandenes Event im selben Demo-Profil vor. „Enter strip“ öffnet die Strecke. Einen offenen Beleg zuerst abholen. Die Demo beginnt nach Rin mit drei Autos und allen Teilen. Normal verwendet weiterhin `kagehama:drag-lab:v2`, die Demo ausschließlich `kagehama:drag-lab:demo:v2`. Der Parameter track hat im Normalspiel keine Wirkung.
 
-## Was sich geändert hat
+## Strecken
 
-Die drei Starter verwenden in der Garage je ein Dreiviertelbild und im Rennen je ein Seitenprofil mit rotierenden Felgen. Die RZ-T-Originalbilder aus dem freigegebenen DRAG-005A-Paket sind unverändert in der Spielseite enthalten. Die Fahrzeug-IDs, Werte, Teile und bestehenden Testprofile gelten weiter. Die Demo startet nach Rin mit drei Autos, allen Teilen, Serienabstimmung und ¥0.
+- Dockyard bietet 201 und 402 m. Auf den rot-weißen Portalkran folgen der Lotsenturm und zwei Auslegerkräne am Ziel.
+- Foundry führt über 201 m an Sägezahnhallen, dem offenen Stahlabguss und einem Hochofen vorbei.
+- Mill Straight führt über 402 m von den Betonsilos über die Förderbrücke zu den blau-weiß-roten Zielsilos.
 
-Foundry verwendet fünf Ebenen, deren Bewegung aus derselben Projektion wie die Messlinie folgt. Die nahe Planke bewegt sich schneller als der Asphalt. Der Zaun und die Hallen laufen langsamer, die Skyline bewegt sich wenig. Das System übernimmt die Einstellung für reduzierte Bewegung. Über die Taste neben dem Ton lässt sie sich umschalten. An Startampel, Schaltfenstern, Auswertung und Ausrollen ändert sich dabei nichts. Mill Straight und Dockyard behalten ihre bisherigen Kulissen.
+[Herkunft und Renderer](ART.md) · [Bedienung](START.txt)
 
-## Abnahme auf Foundry
+## Tests und Pages-Build
 
-Serien-RZ-T gegen Mei, 201 m. Leertaste bzw. Tap bei 0, 2600, 6380, 9085 und 12790 ms ab Countdown. Der gleiche Vergleich lief mit beiden ausgelieferten HTML-Dateien auf Desktop und bei 360 × 800 mit emuliertem Touch.
-
-| Build | RZ-T | Mei | Sieger | Auszahlung |
-|---|---:|---:|---|---:|
-| DRAG-005 | 11,500 s | 11,980 s | Spieler mit 0,480 s Vorsprung | ¥15.000 |
-| DRAG-005B | 11,500 s | 11,980 s | Spieler mit 0,480 s Vorsprung | ¥15.000 |
-
-Im zusätzlichen Fuhrparktest erhielten auch Pico und Tora exakt die RZ-T-Eingaben. In beiden Browsergrößen gewann der Pico mit 11,710 s, der Tora mit 11,590 s. Der Referenztest weiter unten schaltet stattdessen für jedes Auto nach Drehzahl. Die Ergebnisse können daher um einige Millisekunden abweichen.
-
-Der stumme A/B-Clip zeigt die echten Canvas-Bilder übereinander. Die Zeit läuft ab 2,3 s nach Beginn des Countdowns mit 30 Bildern pro Sekunde. Die Kopfzeilen zeigen Tempo und Uhr aus dem HUD. Beim Ausrollen bleibt der gewertete Zielwert stehen. Für den Clip werden die Bilder einzeln mit einer Testuhr aufgenommen. Die echte Bildrate wurde separat gemessen.
-
-### Performance
-
-Linux-Cloud-VM mit Intel Xeon Platinum 8370C, CPU-Kontingent entsprechend zwei Kernen. Chromium 156.0.8078.79 headless, 1366 × 800, Ton aus, normale Bewegung. Je drei Läufe pro Build in der Reihenfolge AB, BA, AB über jeweils 16,4 s, vom Countdown bis zur Ergebnisansicht. Die Eingaben hatten feste Zeitstempel. Während der Messung wurden keine Bilder aufgenommen.
-
-| Build | FPS je Lauf | Mittelwert | 95. Perzentil der Bildintervalle | Intervalle über 25 ms |
-|---|---|---:|---|---|
-| DRAG-005 | 57,63 / 59,15 / 58,91 | 58,56 | je 16,8 ms | 25 / 12 / 13 |
-| DRAG-005B | 59,45 / 58,24 / 58,42 | 58,70 | je 16,8 ms | 8 / 8 / 8 |
-
-Die Differenz liegt innerhalb der Streuung. Gemessen wurden Browser-Callbacks über requestAnimationFrame. Die Zahlen erlauben keine Aussage über Nicos Hardware oder die Ladezeit. [Messwerte](Checks/performance.json) · [Vergleich](Checks/results.json) · [Fuhrparktest](Checks/fleet.json)
-
-### Prüfungen und Grenzen
-
-- 42 Lab-Tests, 13 Playwright-Tests und 807 Projekttests bestanden. Zusätzlich alle drei Wagen auf Desktop und bei 360 px mit Touch-Emulation von der Garage über das Ziel bis zum Rematch gefahren. Das Canvas-Bild im Countdown und nach dem Rematch entsprach jeweils pixelgenau der Startaufstellung.
-- Geprüft wurden unter anderem die Kameraposition, beide Durchfahrten, Ausrollen, Skip, schneller Rematch, Reload, Unterbrechung, reduzierte Bewegung, gespeicherte Belege und einmalige Auszahlung. Die lokale Startprüfung unter Linux umfasste Normalspiel, Demo und compare.html.
-- Die Fahrzeugbilder sind zweidimensional. Lackreflexe sind fest im Bild, die Speichenmasken vereinfachen kleine Details. Die Hallengruppe wiederholt sich auf der Strecke. Der Clip zeigt den Rennbereich ohne die darüberliegende Ergebniskarte. [Finish im Spiel](Checks/005B-Finish.png)
-- Windows, physisches Handy und iGPU wurden nicht getestet. Nicos Einschätzung zum Speedgefühl bleibt offen. Kein Optik-Tuning in diesem Stand.
-
-## Teststände und Rückfall
-
-Ausgangspunkt ist der lokale Branch `drag-005-premium-hud` bei `3c721f0`. Normal verwendet `kagehama:drag-lab:v2`, die Demo ausschließlich `kagehama:drag-lab:demo:v2`. Das Speicherschema und der Erstimport des alten Lab-v1-Stands bleiben erhalten. Die Testprofile sind getrennt. Nur einen Spieltab pro Profil verwenden. Ein offener Beleg überlebt den Reload, ein laufendes Rennen wird abgebrochen.
-
-Für den Rückfall den Server beenden und DRAG-005.zip separat starten. Beide Builds teilen sich pro Adresse und Browserprofil die bisherigen Teststände. Für getrennte Vergleiche ein zweites Browserprofil verwenden. Die SHA-256-Prüfsumme der unveränderten DRAG-005.zip lautet `4693426325f5d5bc86662b67dea879215fa4d3ed902b123a1226372ee1af39be`.
-
-## Entwicklung
-
-Im Repo mit installiertem Node 24, Projektabhängigkeiten und Playwright-Chromium ausführen. Für einen Systembrowser bei Bedarf CHROMIUM_PATH setzen. Zur Aufnahme des Clips wird FFmpeg mit libx264 benötigt.
+Quelle ist der lokale DRAG-005B-Commit `36021e1`. Für die Pages-Datei sind Node 24, die Projektabhängigkeiten und zusätzlich sharp 0.35.5 erforderlich. Die Vergleichsläufe brauchen Chromium und FFmpeg mit libx264. CHROMIUM_PATH kann auf einen Systembrowser zeigen. Die Messung separat ohne laufende Aufnahme ausführen.
 
 ```sh
 npm run drag:build
+node drag-lab/pages.cjs
 npm run drag:test
 npm run drag:e2e
-npm test
-node drag-lab/fleet.mjs /tmp/fleet
-node drag-lab/review.mjs /tmp/review ../DRAG-005/index.html drag-lab/dist/index.html
-node drag-lab/review.mjs /tmp/review ../DRAG-005/index.html drag-lab/dist/index.html --perf
-node drag-lab/motion.mjs /tmp/clip ../DRAG-005/index.html drag-lab/dist/index.html
+git show 71d22af:pages-drag-005b/index.html > /tmp/previous.html
+node drag-lab/track-check.cjs /tmp/track
+node drag-lab/track-check.cjs /tmp/track --touch
+node drag-lab/track-review.mjs /tmp/clips /tmp/previous.html drag-lab/dist/pages/index.html
+node drag-lab/track-review.mjs /tmp/perf /tmp/previous.html drag-lab/dist/pages/index.html perf
 ```
+
+Der bestehende Pages-Workflow auf main veröffentlicht nur den Ordner pages-drag-005b. Sein Name bleibt für den Workflow erhalten. Die einzige dort benötigte Datei kommt aus drag-lab/dist/pages/index.html. Nach der Veröffentlichung prüft `node drag-lab/track-check.cjs /tmp/live --public` die öffentliche Seite mit einem temporären Browserprofil und gleicht die ausgelieferten Bytes mit der lokalen Datei ab.
+
+Die Clips zeigen dieselben Eingaben im Serien-RZ-T mit 30 Bildern pro Sekunde ab 2,3 s nach Countdown-Start. Die Kopfzeilen übernehmen Tempo und Zeit aus dem Spiel. Die Aufnahmen zeigen das Canvas ohne die darüberliegenden HTML-Elemente. Die separate Prüfung der vollständigen Seite umfasst die Ergebnisanzeige und den Rematch.
 
 ## Unveränderte Referenzdaten aus DRAG-003
 

@@ -1,4 +1,4 @@
-# DRAG-005B · Fahrzeug- und Streckengrafik
+# DRAG-005E · Fahrzeug- und Streckengrafik
 
 ## Herkunft
 
@@ -25,18 +25,20 @@ Alle Profile sind 2172 × 724 Pixel groß und zeigen nach rechts. Koordinaten ab
 
 `cars.ts` hält nur Grafikdaten. `sprites.ts` verankert die Silhouette an Nase und Reifenkontakt, schneidet beide Felgen im Speicher aus und setzt sie drehbar über feste Bremsscheiben und Sättel. Die Karosserie enthält die äußeren Reifenflanken. Die Öffnungen zwischen den Speichen entstehen über eine Helligkeitsmaske. Die obere Spur bleibt perspektivisch kleiner. Bei gleichem Modell bekommt nur der Rivale eine entsättigte Karosserie.
 
-## Foundry
+## DRAG-005E · Strecken
 
-`foundry.ts` zeichnet die Ebenen beim Laden in separate Canvas-Puffer. Jeder Versatz folgt der Kamera aus `project`. Die Differenz von ursprünglicher und aktueller X-Position der Startlinie ergibt die zurückgelegte Kamerastrecke in Bildkoordinaten. So gilt die gleiche Abbildung bei gestauchtem Rennabstand, beim Überqueren der Messlinie und im Ausrollen.
+Die neuen Motive stammen aus der OpenAI-Bildgenerierung für diesen Build. Die WebP-Datei `sky.webp` enthält drei separate Nachtpanoramen. Die transparenten Objektbögen `dock.webp`, `steel.webp` und `mill.webp` liefern jeweils sechs freigestellte Strukturgruppen. Alle vier Bögen sind mit Qualität 91 kodiert. Das Straßenmaterial stammt aus DRAG-005B. Schienen, Leuchtkegel, Zäune, Reflektoren, Schilder und Markierungen entstehen im Canvas. Die früheren Bilder halls.webp und skyline.webp sind im neuen Build nicht enthalten.
+
+`tracks.ts` verbindet Ausschnitte mit Positionen als Anteil der Messstrecke, Größe und Bodenhöhe. Die Sequenz hat einen Anfang und ein Ende. Ein kurzer Lauf im Dockyard verwendet weniger Zwischenobjekte als die lange Variante. Die Position eines Bauwerks ergibt sich aus seiner projizierten Streckenposition abzüglich des Kamerawegs, multipliziert mit dem Tiefenfaktor und verschoben um den Bezugspunkt im Bild.
 
 | Ebene | Faktor |
 |---|---:|
-| Himmel und Skyline | 0,018 |
-| Hallen, Rohrbrücken und Türme | 0,28 |
-| Zaun, Leuchten und hintere Planke | 0,64 |
-| Asphalt und Fahrbahnmarkierungen | 1,00 |
-| Vordere Leitplanke und Reflektoren | 1,36 |
+| Himmel und Skyline | 0,021 |
+| Dockyard · Container, Kräne, Schiffe | 0,180 |
+| Foundry · Hallen, Rohrbrücken und Öfen | 0,230 |
+| Mill Straight · Silos und Förderbänder | 0,172 |
+| Beleuchtung, Zaun und hintere Planke | 0,610 |
+| Asphalt und Markierungen | 1,000 |
+| Vordere Leitplanke und Reflektoren | 1,360 |
 
-Die Ränder von Himmel und Asphalt sind gespiegelt, die Hallen haben außen transparenten Abstand. Nur der gemeinsame Texturursprung wird auf physische Pixel gerundet. Die Messlinie bleibt auf der unveränderten Projektion. Bei reduzierter Bewegung ruhen die Texturen, Markierungen und Messlinien laufen weiterhin mit der Strecke. Mill Straight und Dockyard verwenden ihren bisherigen Streckenrenderer.
-
-Weitere Autos benötigen eine Garagenansicht und ein Seitenprofil, einen Ankersatz in `cars.ts` und die Zuordnung in `sprites.ts`. Die Farben der Bremssättel und die Speichenmaske am Original prüfen. Tafel und Fuhrparktest ergänzen. Die Fahrwerte bleiben im Fahrzeugkatalog.
+Die Panoramen haben Überstand. Die synchron wiederholten Puffer für Straße und Leitplanken haben ganzzahlige Abmessungen, einen gemeinsamen gerundeten Ursprung je Ebene und bündige Kanten. Das Asphaltmuster wechselt an der Naht die Richtung. Der Streckenname auf Höhe der hinteren Leitplanke bleibt im Bild und blendet vor dem Zielpfosten aus. Fahrzeuge und Messlinien folgen der unveränderten Projektion in `presentation.ts`. Die Einstellung für reduzierte Bewegung hält die dekorativen Ebenen an und dämpft die Textur des weiterhin weltfesten Asphalts.

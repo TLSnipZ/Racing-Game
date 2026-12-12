@@ -1,4 +1,4 @@
-DRAG-005B   |   Nico   |   Windows
+DRAG-005E   |   Nico   |   Windows
 
 ZIP ganz entpacken. Einen alten Testserver auf Port 4176 mit Strg+C beenden.
 Start.cmd doppelklicken, das Fenster offen lassen und die Demo öffnen.
@@ -7,8 +7,9 @@ Alternativ in PowerShell im entpackten Ordner ausführen
 
 Demo       http://127.0.0.1:4176/?demo=1
 Normal     http://127.0.0.1:4176/
-Tafel      Fuhrpark.png in Originalgröße öffnen
-A/B-Clip   Foundry-AB.mp4 mit beiden Fahrten übereinander öffnen
+Dockyard   http://127.0.0.1:4176/?demo=1&track=dockyard
+Foundry    http://127.0.0.1:4176/?demo=1&track=foundry
+Mill       http://127.0.0.1:4176/?demo=1&track=mill
 
 Node.js 24 genügt. Ohne Node nutzt Start.cmd den Python-3-Launcher,
 falls er installiert ist. Strg+C beendet den Server.
@@ -32,10 +33,6 @@ falls er installiert ist. Strg+C beendet den Server.
     R startet den Rematch, G führt nach dem Ziel zur Garage zurück. Ein offener
     Beleg wird dabei einmal abgerechnet. Einen weiteren Wagen auswählen.
 
-Im selben Browserprofil unter derselben Adresse teilen DRAG-005 und DRAG-005B
-die Lab-Teststände. Normal und Demo bleiben voneinander getrennt. „Restart demo“
-setzt den Demo-Fortschritt für beide Builds zurück. Für getrennte Vergleiche
-verschiedene Profile verwenden. DRAG-005.zip bleibt die Rückfallversion.
-
-Geprüft mit Chromium unter Linux und emuliertem Touch. Windows, echtes Handy,
-iGPU und Nicos Einschätzung zum Speedgefühl stehen noch aus.
+Für Mill Straight in Ironworks auf 402 m wechseln. Dockyard ist über den
+gleichnamigen Bezirk erreichbar. Alle drei Demo-Links verwenden denselben
+Demo-Spielstand. „Restart demo“ setzt nur diesen Stand zurück.
