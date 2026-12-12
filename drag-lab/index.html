@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Drag Lab · KAGEHAMA</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1><i class="mark"></i>KAGEHAMA <span>Drag Lab</span></h1>
+      <div class="tools">
+        <button id="sound" aria-label="Sound" aria-pressed="false" title="Toggle sound">
+          <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="muted" d="m16 10 5 5m0-5-5 5"/><path id="audible" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
+        </button>
+        <button id="reset" aria-label="Restart" title="Restart (R)">
+          <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
+          <span>Restart</span><kbd>R</kbd>
+        </button>
+      </div>
+    </header>
+    <section class="cabinet" aria-label="Dockyard 402">
+      <div class="scene">
+        <canvas aria-label="Side view of the two cars at Dockyard 402"></canvas>
+        <div class="hud">
+          <div class="lanes">
+            <div class="you"><b>You</b><span id="starter"></span><div class="track"><i id="player"></i></div></div>
+            <div class="nori"><b>Nori</b><span id="opponent"></span><div class="track"><i id="rival"></i></div></div>
+          </div>
+          <div class="time"><strong id="clock">0.000</strong> s
+            <div><span id="distance">0</span> / 402 m</div>
+          </div>
+        </div>
+        <div id="signal" hidden>
+          <div id="lights"><i></i><i></i><i></i></div>
+          <strong id="call" role="status"></strong>
+        </div>
+        <section id="result" hidden aria-live="polite">
+          <div class="slip">
+            <small>Dockyard 402 &nbsp; / &nbsp; Time slip</small>
+            <h2 id="verdict"></h2>
+            <p id="margin"></p>
+            <table>
+              <thead><tr><th>Timing</th><th class="you">You</th><th class="nori">Nori</th></tr></thead>
+              <tbody id="splits"></tbody>
+            </table>
+            <p id="grades"></p>
+          </div>
+        </section>
+      </div>
+      <div class="dash">
+        <div class="speed"><strong id="speed">0</strong><small>km/h</small></div>
+        <div class="gear"><small>Gear</small><strong id="gear">1</strong></div>
+        <div class="tach">
+          <div class="rev"><div><b id="rpm">1000</b> RPM</div><span id="feedback">Shift in green</span></div>
+          <div class="meter"><div id="fill"></div></div>
+          <div class="ticks" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+        </div>
+        <button id="action">
+          <svg viewBox="0 0 24 24"><path d="m5 5 7 7-7 7m8-14 7 7-7 7"/></svg>
+          <span id="verb">Start run</span><kbd>Space</kbd>
+        </button>
+      </div>
+    </section>
+    <footer>
+      <strong><i></i> Dockyard 402</strong>
+      <span id="hint">Start the countdown, launch on green, then shift in the green zone.</span>
+      <span class="mode">Test run · No saves</span>
+    </footer>
+  </main>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>
