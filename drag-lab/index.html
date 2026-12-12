@@ -13,7 +13,7 @@
       <h1><i class="mark"></i>KAGEHAMA <span>Drag Lab</span></h1>
       <div id="balance"></div>
       <div class="tools" hidden>
-        <button id="leave">Garage <kbd>G</kbd></button>
+        <button id="leave"><span id="back-label">Garage</span> <kbd>G</kbd></button>
         <button id="motion" aria-pressed="false" aria-label="Reduce motion" title="Reduce motion">
           <svg viewBox="0 0 24 24"><path d="M2 7h8M5 12h6M2 17h8m4-11 6 6-6 6"/><path class="off" d="M3 3l18 18"/></svg>
         </button>
@@ -37,6 +37,7 @@
             <div class="you"><b>You</b><span id="starter"></span><div class="track"><i id="player"></i></div></div>
             <div class="nori"><b id="driver">Nori</b><span id="opponent"></span><div class="track"><i id="rival"></i></div></div>
           </div>
+          <div class="delta"><small id="session"></small><b id="lead"></b></div>
           <div class="time"><strong id="clock">0.000</strong> s
             <div><span id="distance">0</span> / <span class="length">402</span> m</div>
           </div>
@@ -46,7 +47,7 @@
           <strong id="call" role="status"></strong>
         </div>
         <section id="result" hidden aria-live="polite">
-          <div class="slip">
+          <div class="slip"><div class="finish-dashes" aria-hidden="true"></div>
             <div class="ticket"><i></i><span class="course"></span><span class="length"></span> m <span class="official"> / Official result</span></div>
             <h2 id="verdict"></h2>
             <div class="times">

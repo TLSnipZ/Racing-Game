@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createPlayerVehicle } from '../src/domain/game';
 import { getVehicleRaceBuild } from '../src/domain/racing';
 import { carIds } from './cars';
-import { collect, crew, finish, fit, makeRun, production, select, setup, start, type Save, type RivalId } from './game';
+import { collect, crew, finish, fit, makePractice, makeRun, production, select, setup, start, type Save, type RivalId } from './game';
 import { benchmark, GREEN_MS, rpm, type Distance } from './simulation';
 import { KEY, read, write } from './storage';
 
@@ -101,5 +101,21 @@ it('refuses stale writes, corrupt data and unsupported versions without overwrit
     data.set(KEY,raw);
     expect(() => read(storage)).toThrow();
     expect(data.get(KEY)).toBe(raw);
+  }
+});
+
+it('rejects training receipts even after the corresponding rival has been unlocked',()=>{
+  for (const against of ['nori','mei','kai'] as const) {
+    for(const rin of [false,true]) {
+      const save = {...start('rz-t'),nori:rin,rin};
+      const practice=makePractice(save,against==='mei'?201:402,against);
+      practice.press(0);
+      for(let t=5;practice.active && t<40000;t+=5) {
+        practice.advance(t);
+        if(t===2600 || rpm(practice.player)>=6500) practice.press(t);
+      }
+      expect(practice.phase).toBe('finished');
+      expect(()=>finish(save,practice,against,1)).toThrow('Invalid run.');
+    }
   }
 });

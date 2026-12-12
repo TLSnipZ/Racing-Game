@@ -115,6 +115,15 @@ export function eligible(s: Save, distance: Distance, against: RivalId) {
   return s.rin && against === industrialRival(distance);
 }
 
+// Training has the same car, course and opponent but no settlement path.
+const training = new WeakSet<Run>();
+export function makePractice(s: Save, distance: Distance, against: RivalId) {
+  const { build, ratio } = setup(s.active, s.garage[s.active]!.fitted);
+  const run = new Run(distance, build, ratio, rivals[against].build, stripFor(against));
+  training.add(run);
+  return run;
+}
+
 export function makeRun(s: Save, distance: Distance, against: RivalId) {
   if (!eligible(s, distance, against)) throw new Error(against === 'rin' ? 'Beat Nori first.' : 'Beat Rin and select the correct strip.');
   const { build, ratio } = setup(s.active, s.garage[s.active]!.fitted);
@@ -124,7 +133,7 @@ export function makeRun(s: Save, distance: Distance, against: RivalId) {
 export const pending = (s: Save) => s.last && !s.last.claimed ? s.last : null;
 export const prize = (slip: Slip) => slip.total >= slip.rival ? 7000 : slip.against === 'nori' ? 10000 : 15000;
 export function finish(s: Save, run: Run, against: RivalId, id: number): Save {
-  if (run.phase !== 'finished' || pending(s) || id !== (s.last?.id ?? 0) + 1 ||
+  if (training.has(run) || run.phase !== 'finished' || pending(s) || id !== (s.last?.id ?? 0) + 1 ||
       !eligible(s, run.distance, against) || run.strip !== stripFor(against)) throw new Error('Invalid run.');
   return { ...s, last: { id, car: s.active, distance: run.distance, against,
     total: run.player.finishMs!, rival: run.rival.finishMs!, claimed: false } };

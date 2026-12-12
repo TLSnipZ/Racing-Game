@@ -4,13 +4,14 @@ import { createAudio } from './audio';
 import { closeRace, shot } from './presentation';
 import { GREEN_MS, Run, SHIFT_MAX, SHIFT_MIN, TOP_GEAR, rpm, type Distance } from './simulation';
 import { ready } from './sprites';
-import { courses, stripFor, makeRun, models, pending, prize, rivals, type RivalId } from './game';
+import { courses, stripFor, makeRun, makePractice, models, pending, prize, rivals, type RivalId } from './game';
 import { claim, current, el, init, record, seconds, showGarage, yen } from './lab';
 
 let length: Distance = 402;
 let against: RivalId = 'nori';
 let runId = 0;
 let saved = false;
+let practice = false;
 const onStrip = () => !el('strip').hidden;
 function label(id: string, value: string) {
   const node = el(id);
@@ -67,7 +68,7 @@ function tick(now: number, press = false) {
   if (run.player.finishMs !== null && !outro) {
     outro = closeRace(run,now);
     if (outro) {
-      saved = record(run, runId);
+      saved = !practice && record(run, runId);
       timeSlip();
     }
   }
@@ -83,6 +84,8 @@ function render() {
   draw(run, current().active, rivals[against].catalogId, view, reduced);
   const { phase, player, sinceGreen } = run;
   const revs = rpm(player);
+  const gap = view.player - view.rival;
+  label('lead', Math.abs(gap)<.05 ? 'EVEN' : (gap>0 ? '+' : '−')+Math.abs(gap).toFixed(1)+' m');
   const staged = phase === 'staged';
   const racing = phase === 'racing';
   const green = staged && sinceGreen >= 0;
@@ -114,7 +117,8 @@ function render() {
   }
   el('rematch').hidden = !due;
   if (showResult && due) el('rematch').focus({preventScroll:true});
-  el('paid').hidden = !view.result || !!due || !saved;
+  el('paid').hidden = !view.result || !!due || (!saved && !practice);
+  if (practice) label('paid','Training · No rewards');
   if (view.result && saved) label('paid','Paid  ' + yen(prize(current().last!)));
   label('clock', seconds(player.finishMs ?? Math.max(0, sinceGreen)));
   label('distance', String(Math.floor(player.distance)));
@@ -153,7 +157,7 @@ function newRun() {
   runId = (s.last?.id ?? 0) + 1;
   saved = false;
   outro = undefined;
-  run = makeRun(s, length, against);
+  run = (practice ? makePractice : makeRun)(s, length, against);
 }
 function reset() {
   if (pending(current())) return;
@@ -226,7 +230,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) inter
 el('leave').onclick = leave;
 new ResizeObserver(render).observe(document.querySelector('canvas')!);
 Promise.all([ready,landscapeReady]).then(render);
-init((distance, rival) => {
+init((distance, rival, free) => {
+  practice = free;
+  label('session',free ? 'Training' : 'Rival run');
+  document.querySelector('.official')!.textContent=free ? '/ Training' : '/ Official result';
   length = distance;
   against = rival;
   const course = courses[stripFor(rival)];

@@ -1,38 +1,28 @@
-DRAG-005E   |   Nico   |   Windows
+DRAG-006A   |   Garage, Race und HUD
 
-ZIP ganz entpacken. Einen alten Testserver auf Port 4176 mit Strg+C beenden.
-Start.cmd doppelklicken, das Fenster offen lassen und die Demo öffnen.
-Alternativ in PowerShell im entpackten Ordner ausführen
+ZIP vollständig entpacken. Einen eventuell laufenden Server auf Port 4176
+mit Strg+C beenden. Start.cmd doppelklicken und das Fenster offen lassen.
+Alternativ im entpackten Ordner mit Node.js 24 starten
     node start.cjs
+Windows-Alternative bei installiertem py-Launcher
+    py -3 -m http.server 4176 --bind 127.0.0.1
 
-Demo       http://127.0.0.1:4176/?demo=1
-Normal     http://127.0.0.1:4176/
-Dockyard   http://127.0.0.1:4176/?demo=1&track=dockyard
-Foundry    http://127.0.0.1:4176/?demo=1&track=foundry
-Mill       http://127.0.0.1:4176/?demo=1&track=mill
+Normal    http://127.0.0.1:4176/
+Demo      http://127.0.0.1:4176/?demo=1
 
-Node.js 24 genügt. Ohne Node nutzt Start.cmd den Python-3-Launcher,
-falls er installiert ist. Strg+C beendet den Server.
+1. Im Normalspiel einen Starter wählen. Unter Race jede Strecke antippen.
+   Free training startet eine Übungsfahrt ohne Beleg, Geld oder Freischaltung.
+   Race plus Rivalenname startet den gewerteten Lauf. Nori besiegen, dann
+   Rin im Dockyard schlagen, um die anderen Rivalen freizuschalten.
+2. Im Rennen Leertaste oder die große Taste unten drücken. Beim Signal Launch!
+   erneut drücken, dann bei Shift! schalten. Der Pfeil und die beschriftete
+   Rückmeldung funktionieren auch lautlos. R startet neu, Esc kürzt das
+   Ausrollen ab. Rematch startet direkt. Tracks bzw. Garage führt zurück.
+3. In der Demo sind alle Strecken und Rivalen bereits freigeschaltet.
+   Ein offenes Preisgeld zuerst abholen. Rennmenü und Garage bieten jeweils
+   die drei Strecken an. Crew und Leistungsteile verwenden die alten Regeln.
 
-1   Garage
-    Für einen frischen Test ein privates Fenster öffnen. In der Demo stehen
-    alle drei Wagen bereit. Unterhalb von „Current setup“ den Wagen wählen.
-    Der blaue Akari fährt auf der unteren Spur. Bei zwei gleichen Modellen
-    fährt der Gegner oben in Silber. Die Startfarbe des Pico ist Gelb.
-
-2   Foundry 201 m
-    Ironworks und 201 m wählen, dann „Enter strip“. In Ruhe die Startposition
-    ansehen. Leertaste oder „Start run“ drücken, bei „Launch!“ erneut drücken,
-    bei „↑ Shift!“ jeweils einmal schalten. Volle Bewegung mit der Taste links
-    neben dem Ton einschalten, falls das System reduzierte Bewegung vorgibt.
-    Auf Pfosten, Hallen und Skyline achten. Der Streifen im Schachbrett
-    markiert die Messposition der Fahrzeugnase.
-
-3   Zieleinfahrt
-    Ausrollen abwarten. Bei einem zweiten Lauf mit Esc oder „Skip“ abkürzen.
-    R startet den Rematch, G führt nach dem Ziel zur Garage zurück. Ein offener
-    Beleg wird dabei einmal abgerechnet. Einen weiteren Wagen auswählen.
-
-Für Mill Straight in Ironworks auf 402 m wechseln. Dockyard ist über den
-gleichnamigen Bezirk erreichbar. Alle drei Demo-Links verwenden denselben
-Demo-Spielstand. „Restart demo“ setzt nur diesen Stand zurück.
+Normalspiel und Demo verwenden getrennte lokale Teststände. A und B teilen
+sich unter derselben Adresse diese Stände. Für einen unabhängigen Vergleich
+unterschiedliche Browserprofile verwenden. Ein Reset betrifft nur das aktuelle
+Testprofil. Die Seite auf GitHub Pages hat einen eigenen Browser-Speicher.

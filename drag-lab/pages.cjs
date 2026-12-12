@@ -11,7 +11,7 @@ const assert = require('node:assert/strict');
   }
   const license = fs.readFileSync('drag-lab/fonts/LICENSE.txt','utf8');
   assert(!license.includes('-->'));
-  page = page.replace('</head>',`<style>#home:not([hidden])::after{content:"DRAG-005E · Preview · Tora 85 rear design pending review";display:block;font:12px/1.5 Arial;color:#b8c5d1;padding-block:6px 16px}</style>
+  page = page.replace('</head>',`
 <!--
 ${license}
 -->

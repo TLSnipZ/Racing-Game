@@ -1,15 +1,16 @@
+import { drawTrack, landscapeReady } from './tracks';
 import { garagePhoto, parked } from './sprites';
 import { carIds, profiles, type CarId } from './cars';
 import { collect, crew, finish, fit, jobs, models, options, parts, pending, prize, production, rivals,
-  courses, demoStart, industrialRival, select, setup, slots, start, stripFor, type Job, type Part, type RivalId, type Save, type Slot } from './game';
-import { benchmark, type Distance, type Run } from './simulation';
+  courses, eligible, demoStart, industrialRival, select, setup, slots, start, stripFor, type Job, type Part, type RivalId, type Save, type Slot } from './game';
+import { benchmark, type Distance, type Run, type Strip } from './simulation';
 import { clearProfile, DEMO, KEY, read, write } from './storage';
 
 export const el = (id: string) => document.getElementById(id)!;
 export const yen = (n: number) => '¥' + n.toLocaleString('en-US');
 export const seconds = (ms: number) => (ms / 1000).toFixed(3);
 const home = el('home');
-type View = 'garage' | 'tuning' | 'crew';
+type View = 'tracks' | 'garage' | 'tuning' | 'crew';
 let view: View = 'garage';
 let save: Save | null = null;
 let distance: Distance = 402;
@@ -69,13 +70,67 @@ function showroom() {
     }).join('')}</div>`;
 }
 
+// Take menu photographs with the same renderer, before cars and overlays.
+const names:Strip[] = ['dockyard','foundry','mill'];
+const previews = new Map<string,string>();
+function loadPreviews() {
+  landscapeReady.then(()=>{
+    for(const node of home.querySelectorAll<HTMLImageElement>('[data-scene]')) {
+      const strip = node.dataset.scene as Strip;
+      if (!previews.has(strip)) {
+        const canvas = document.createElement('canvas');
+        canvas.width=1320; canvas.height=250;
+        const pen=canvas.getContext('2d')!;
+        pen.scale(2,2);
+        pen.translate(0,-6);
+        drawTrack(pen,strip,660,strip==='foundry'?3250:0,1.09,strip==='foundry'?201:402,5000,false);
+        previews.set(strip,canvas.toDataURL('image/webp',.94));
+      }
+      node.src=previews.get(strip)!;
+    }
+  });
+}
+
+function raceMenu(s:Save, expanded=false) {
+  const key = stripFor(against);
+  const rival = rivals[against];
+  const course = courses[key];
+  const unlocked = eligible(s,distance,against);
+  const disabled = pending(s) ? 'disabled' : '';
+  return `<article class="setup panel ${expanded?'routes':''}">
+    <div class="route-photo">
+      <img data-scene="${key}" alt="">
+      <small><i class="flag"></i> ${industrial()?'Ironworks':'Waterfront'} &nbsp; / &nbsp; 0${names.indexOf(key)+1}</small>
+      <h2>${course.name}</h2><p>${distance} m &nbsp; / &nbsp; ${course.note}</p>
+    </div>
+    <div class="route-list" aria-label="Select track">${names.map((name,i)=>{
+      const district=!s.rin?'':i===0?'data-district="dockyard"':i===1?'data-district="ironworks"':'';
+      const link=industrial() && i>0?'data-length="'+(i===1?201:402)+'"':'';
+      return `<button data-track="${name}" ${district} ${link} ${active(key===name)}>
+        <img data-scene="${name}" alt=""><span><b>${courses[name].name}</b>
+        <small>${['201 / 402 m','201 m','402 m'][i]} · ${['Std','Low','Dry'][i]}</small></span></button>`;
+    }).join('')}</div>
+    <div class="entries">
+      ${industrial() ? '' : `<div class="dock-options">
+        <div class="pair">${([201,402] as const).map(d=>`<button data-length="${d}" ${active(distance===d)}>${d} m</button>`).join('')}</div>
+        ${s.nori?`<div class="pair"><button data-rival="nori" ${active(against==='nori')}>Nori</button><button data-rival="rin" ${active(against==='rin')}>Rin</button></div>`:''}</div>`}
+      <div class="opponent">${parked(rival.catalogId,rival.catalogId===s.active)}
+        <div><small>${against==='rin'?'Boss':'Rival'} · ${rival.name} / ${rival.build.powerPs} PS</small><b>${rival.vehicleName}</b></div>
+        ${s[against]?'<strong>✓ WON</strong>':''}</div>
+      ${unlocked?`<div class="purse"><span>Finish <b>${yen(7000)}</b></span><span>Win <b>${yen(against==='nori'?10000:15000)}</b></span></div>
+      <button class="primary" id="race" ${disabled}>Race ${rival.name} &nbsp; ››</button>`:
+      '<p class="locked">Rival event locked · Beat Rin at Dockyard</p>'}
+      <button class="${unlocked?'':'primary'}" id="practice" ${disabled}>Free training <span>NO REWARDS</span></button>
+    </div>
+  </article>`;
+}
+
 function garage(s: Save) {
   const id = s.active;
   const m = models[id];
   const fitted = s.garage[id]!.fitted;
   const { build } = setup(id, fitted);
-  const rival = rivals[against];
-  const course = courses[stripFor(against)];
+
   return `<div class="split">
     <article class="bay panel">
       <div class="studio">
@@ -87,19 +142,7 @@ function garage(s: Save) {
         <div class="parts">${slots(id).map(slot=>`<div><small>${slotName[slot]}</small><b>${partName(fitted[slot])}</b></div>`).join('')}</div>
       </div>
     </article>
-    <article class="panel setup">
-      <div class="event-label"><small><i class="flag"></i> Next race</small><small>Free entry</small></div>
-      ${s.rin ? `<div class="pair districts">
-        <button data-district="dockyard" ${active(!industrial())}>Dockyard</button>
-        <button data-district="ironworks" ${active(industrial())}>Ironworks</button></div>` : ''}
-      <div><h2>${industrial() ? course.name : 'Test strip'}</h2><p>${industrial() ? course.note : 'Dockyard · Standard asphalt'}</p></div>
-      <div class="pair">${([201,402] as const).map(d => `<button data-length="${d}" ${active(d === distance)}>${d} m${industrial() && s[industrialRival(d)] ? ' · Won' : ''}</button>`).join('')}</div>
-      ${industrial() ? '' : `<div class="pair"><button data-rival="nori" ${active(against === 'nori')}>Nori</button>
-        ${s.nori ? `<button data-rival="rin" ${active(against === 'rin')}>Rin · Boss</button>` : ''}</div>`}
-      <div class="opponent">${parked(rival.catalogId,rival.catalogId===id)}<div><small>vs. ${rival.name} · ${rival.build.powerPs} PS</small><b>${rival.vehicleName}</b></div></div>
-      <div class="purse"><span>Finish <b>${yen(7000)}</b></span><span>Win <b>${yen(against === 'nori' ? 10000 : 15000)}</b></span></div>
-      <button class="primary" id="race" ${pending(s) ? 'disabled' : ''}>Enter strip &nbsp; ››</button>
-    </article></div>
+    ${raceMenu(s)}</div>
     <div class="goal"><b>${s.rin ? '03' : s.nori ? '02' : '01'}</b> ${nextGoal(s)}
     ${s.last ? `<span>Last · ${s.last.distance} m &nbsp; ${seconds(s.last.total)} s</span>` : ''}</div>
     <div class="fleet">${carIds.map(key => `<button data-car="${key}" ${active(id === key)}>
@@ -115,7 +158,7 @@ function tuning(s: Save) {
   const from = preview && partName(car.fitted[preview.slot]);
   const to = preview && partName(preview.part);
   return `<div class="split tuning"><article class="panel shop"><small>${models[s.active].name} &nbsp; / &nbsp; Workshop</small>
-    <h2>Tuning</h2>${slots(s.active).map(slot => `<h3>${slotName[slot]}</h3>
+    <h2>Workshop</h2>${slots(s.active).map(slot => `<h3>${slotName[slot]}</h3>
       <div class="choices">${[undefined, ...options(slot)].map(part => {
         const fitted = part === car.fitted[slot];
         const price = !part || car.owned.includes(part) ? 'Owned' : yen(parts[part].price);
@@ -139,7 +182,7 @@ function tuning(s: Save) {
 function crewPanel(s: Save) {
   const job = jobs[selectedJob];
   const switching = s.crewStart !== null && selectedJob !== s.job;
-  return `<article class="panel contract"><small>Crew &nbsp; / &nbsp; 1 slot · 8 h cap</small>
+  return `<article class="panel contract"><div class="depot"><img data-scene="mill" alt=""></div><small>Crew &nbsp; / &nbsp; 1 slot · 8 h cap</small>
     ${s.rin ? `<div class="pair job-list">${(['detail','freight'] as const).map(id => {
       const offer = jobs[id];
       return `<button data-job="${id}" ${active(selectedJob === id)}>
@@ -181,17 +224,19 @@ function paint(fittedSlot?: Slot) {
   el('balance').textContent = s ? yen(s.cash) : 'Test garage';
   home.classList.toggle('has-save', !!s && !failed);
   home.innerHTML = `<div class="profiles"><span>${demo ? 'Demo · Separate save' : 'Normal · Test save'}</span>
-    <a id="profile-link" href="${demo ? '?' : '?demo=1'}">${demo ? 'Back to normal' : 'Try Ironworks demo'} ››</a></div>` + (failed ? '' : !s ? showroom() : `
+    <a id="profile-link" href="${demo ? '?' : '?demo=1'}">${demo ? 'Back to normal' : 'Open demo'} ››</a></div>` + (failed ? '' : !s ? showroom() : `
     <nav><button data-view="garage" ${active(view === 'garage')}>Garage</button>
+    <button data-view="tracks" ${active(view === 'tracks')}>Race</button>
     <button data-view="tuning" ${active(view === 'tuning')}>Tuning</button>
     ${s.nori ? `<button data-view="crew" ${active(view === 'crew')}>Crew</button>` : ''}</nav>
     ${slip ? `<div class="due">Run #${slip.id} · ${slip.distance} m · ${seconds(slip.total)} s vs. ${rivals[slip.against].name} ${seconds(slip.rival)} s
       <button data-claim="${slip.id}" class="primary">Collect ${yen(prize(slip))}</button></div>` : ''}
     ${s.crewStart !== null && view !== 'crew' ? '<button data-view="crew" id="bank"></button>' : ''}
-    ${view === 'garage' ? garage(s) : view === 'tuning' ? tuning(s) : crewPanel(s)}`) +
+    ${view === 'garage' ? garage(s) : view === 'tracks' ? raceMenu(s,true) : view === 'tuning' ? tuning(s) : crewPanel(s)}`) +
     `<div class="footnote"><small>Drag Lab &nbsp; / &nbsp; ${s ? 'Test save · Local only' : 'Isolated test build'}</small>
     ${s || failed ? `<button id="erase">${demo ? 'Restart demo' : 'Reset test save'}</button>` : ''}</div>`;
   updateCrew();
+  loadPreviews();
   if (key) {
     const target = home.querySelector<HTMLButtonElement>(key);
     const fallback = fittedSlot ? `[data-slot="${fittedSlot}"].fitted` : '#race, [data-car], [data-view]';
@@ -202,17 +247,17 @@ function paint(fittedSlot?: Slot) {
 }
 
 export function showGarage() {
-  view = 'garage';
+  if (view !== 'tracks') view = 'garage';
   home.hidden = false;
   el('strip').hidden = true;
   el('balance').hidden = false;
   document.querySelector<HTMLElement>('.tools')!.hidden = true;
   paint();
-  el('race')?.focus({preventScroll:true});
+  (el('race') ?? el('practice'))?.focus({preventScroll:true});
   window.scrollTo(0,0);
 }
 
-export function init(openStrip: (distance: Distance, against: RivalId) => void) {
+export function init(openStrip: (distance: Distance, against: RivalId, free: boolean) => void) {
   failed = !attempt(() => {
     save = read(localStorage, profile);
     if (demo && !save) commit(demoStart());
@@ -248,6 +293,7 @@ export function init(openStrip: (distance: Distance, against: RivalId) => void) 
       save = null;
       failed = false;
       if (demo) commit(demoStart());
+      view = 'garage';
       enterDistrict(demo);
       preview = null;
       showGarage();
@@ -272,7 +318,13 @@ export function init(openStrip: (distance: Distance, against: RivalId) => void) 
         preview = null;
         window.scrollTo(0,0);
       }
-      if (d.district && save.rin) enterDistrict(d.district === 'ironworks');
+      if (d.track) {
+        if (d.track === 'dockyard') enterDistrict(false);
+        else {
+          distance = d.track === 'mill' ? 402 : 201;
+          against = industrialRival(distance);
+        }
+      }
       if (d.length) {
         distance = Number(d.length) as Distance;
         if (industrial()) against = industrialRival(distance);
@@ -287,13 +339,15 @@ export function init(openStrip: (distance: Distance, against: RivalId) => void) 
       }
       if (d.job) selectedJob = d.job as Job;
       if (button.id === 'crew-action') commit(crew(save, Date.now(), selectedJob));
-      if (button.id === 'race' && !pending(save)) {
+      const free = button.id === 'practice';
+      if ((free || button.id === 'race' && eligible(save,distance,against)) && !pending(save)) {
         home.hidden = true;
         el('balance').hidden = true;
         el('strip').hidden = false;
         document.querySelector<HTMLElement>('.tools')!.hidden = false;
         window.scrollTo(0,0);
-        return openStrip(distance, against);
+        el("back-label").textContent=view === "tracks" ? "Tracks" : "Garage";
+        return openStrip(distance, against, free);
       }
       paint(fittedSlot);
     });
