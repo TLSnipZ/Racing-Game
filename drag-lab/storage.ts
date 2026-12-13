@@ -1,12 +1,13 @@
+import {prefix} from './scope';
 import {validPresets} from './presets';
 import {validDress} from './custom';
 import { carIds } from './cars';
 import { eligible, compatible, options, slots, type Save } from './game';
 import { isEmpireTime } from '../src/domain/empireProduction';
 
-export const LEGACY = 'kagehama:drag-lab:v1';
-export const KEY = 'kagehama:drag-lab:v2';
-export const DEMO = 'kagehama:drag-lab:demo:v2';
+export const LEGACY = prefix+'kagehama:drag-lab:v1';
+export const KEY = prefix+'kagehama:drag-lab:v2';
+export const DEMO = prefix+'kagehama:drag-lab:demo:v2';
 type Profile = typeof KEY | typeof DEMO;
 const invalid = 'Unrecognized lab save. Reset this profile to start over.';
 const natural = (n: number) => Number.isSafeInteger(n) && n >= 0;

@@ -1,9 +1,10 @@
+import {prefix} from './scope';
 import { parts, slots, type Save } from './game';
 import type { Run } from './simulation';
 
 // One manually pinned split per vehicle, strip and distance in this tab.
 // These are telemetry only. Never share a key with a wallet or a race receipt.
-const key = 'kagehama:drag-lab:reference:v1:' +
+const key = prefix+'kagehama:drag-lab:reference:v1:' +
   (new URLSearchParams(location.search).get('demo') === '1' ? 'demo' : 'normal');
 type Split = {reaction:number; sixty:number; total:number; speed:number; name:string};
 function context(s:Save,run:Run) {
