@@ -15,7 +15,7 @@ try {
   await page.clock.install({time:new Date('2026-01-03T01:00:00Z')});
   await page.clock.pauseAt(new Date('2026-01-03T01:00:02Z'));
   await page.goto('http://drag-lab.test/?demo=1');
-  const save = () => page.evaluate(() => JSON.parse(localStorage['kagehama:drag-lab:demo:v2']));
+  const save = () => page.evaluate(() => JSON.parse(localStorage['kagehama:drag-lab:demo:v3']));
   assert.equal((await save()).active,'rz-t');
   assert.deepEqual((await save()).garage['rz-t'].fitted,{});
   await page.locator('#race').click();

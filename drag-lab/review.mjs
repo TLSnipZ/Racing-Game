@@ -98,7 +98,7 @@ async function compare(source, mobile, iteration) {
   }
   await press();
   const result = await page.evaluate(()=>{
-    const {cash,last} = JSON.parse(localStorage['kagehama:drag-lab:demo:v2']);
+    const {cash,last} = JSON.parse(localStorage['kagehama:drag-lab:demo:v3']);
     return {cash, ...last};
   });
   assert.deepEqual(errors,[]);

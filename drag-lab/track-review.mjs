@@ -126,7 +126,7 @@ try {
       assert(await page.locator('#result').isVisible());
       await page.keyboard.press('Space');
       const receipt=await page.evaluate(()=>{
-        const {last,cash}=JSON.parse(localStorage['kagehama:drag-lab:demo:v2']);
+        const {last,cash}=JSON.parse(localStorage['kagehama:drag-lab:demo:v3']);
         return {cash,...last};
       });
       assert.deepEqual(errors,[]);

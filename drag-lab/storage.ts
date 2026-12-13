@@ -2,12 +2,12 @@ import {prefix} from './scope';
 import {validPresets} from './presets';
 import {validDress} from './custom';
 import { carIds } from './cars';
-import { eligible, compatible, options, slots, type Save } from './game';
+import { eligible, inherited, compatible, options, slots, type Save } from './game';
 import { isEmpireTime } from '../src/domain/empireProduction';
 
 export const LEGACY = prefix+'kagehama:drag-lab:v1';
-export const KEY = prefix+'kagehama:drag-lab:v2';
-export const DEMO = prefix+'kagehama:drag-lab:demo:v2';
+export const KEY = prefix+'kagehama:drag-lab:v3';
+export const DEMO = prefix+'kagehama:drag-lab:demo:v3';
 type Profile = typeof KEY | typeof DEMO;
 const invalid = 'Unrecognized lab save. Reset this profile to start over.';
 const natural = (n: number) => Number.isSafeInteger(n) && n >= 0;
@@ -17,6 +17,9 @@ function valid(s: Save) {
       typeof s.mei !== 'boolean' || typeof s.kai !== 'boolean' || ((s.mei || s.kai) && !s.rin) ||
       !['detail','freight'].includes(s.job) || (s.job === 'freight' && !s.rin) || (s.rin && !s.nori) ||
       (s.crewStart !== null && (!s.nori || !isEmpireTime(s.crewStart) || s.crewStart > s.seen))) return false;
+  const a=s.assignment;
+  if(a!==undefined && (!a || s.crewStart===null || !carIds.includes(a.car)||!s.garage[a.car]||
+    !natural(a.score)||a.score>500||!natural(a.legacyCycles)||a.legacyCycles>(s.job==='detail'?960:240)))return false;
   const slip = s.last;
   if (slip !== null && (!slip || !natural(slip.id) || !carIds.includes(slip.car) || !s.garage[slip.car] ||
       ![201,402].includes(slip.distance) || !eligible(s, slip.distance, slip.against) ||
@@ -43,21 +46,23 @@ function parse(raw: string, legacy: boolean): Save {
   throw new Error(invalid);
 }
 
-// Read v1 only for the initial normal import. It remains byte-for-byte intact
-// for DRAG-002. A reset marker prevents the old wallet being imported twice.
-export function read(storage: Storage, key: Profile = KEY): Save | null {
-  const raw = storage.getItem(key);
-  if (raw === 'null') return null;
-  if (raw !== null) return parse(raw, false);
-  if (key === DEMO) return null;
-  const old = storage.getItem(LEGACY);
-  if (old === null) return null;
-  const migrated = parse(old, true);
-  storage.setItem(KEY, JSON.stringify(migrated));
+// New storage generation, backward-compatible payload. Copy only the matching
+// profile. Rollback continues on its untouched pre-upgrade key.
+const previousKey=(key:Profile)=>key.replace(/:v3$/,':v2');
+export function read(storage:Storage,key:Profile=KEY):Save|null {
+  const raw=storage.getItem(key);
+  if(raw==='null')return null;
+  if(raw!==null)return parse(raw,false);
+  const v2=storage.getItem(previousKey(key));
+  const old=v2??(key===KEY?storage.getItem(LEGACY):null);
+  if(old===null||old==='null')return null;
+  const migrated=parse(old,v2===null);
+  if(migrated.crewStart!==null&&!migrated.assignment)migrated.assignment=inherited(migrated);
+  storage.setItem(key,JSON.stringify(migrated));
   return migrated;
 }
-export function clearProfile(storage: Storage, key: Profile) {
-  if (key === KEY && storage.getItem(LEGACY) !== null) storage.setItem(KEY, 'null');
+export function clearProfile(storage:Storage,key:Profile){
+  if(storage.getItem(previousKey(key))!==null||(key===KEY&&storage.getItem(LEGACY)!==null))storage.setItem(key,'null');
   else storage.removeItem(key);
 }
 

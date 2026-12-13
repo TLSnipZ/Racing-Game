@@ -24,12 +24,12 @@ async function prepare(page: Page, baseURL: string | undefined, touch: boolean, 
       if (old) localStorage.setItem('kagehama:drag-lab:v1',old);
     }
     const demo = new URLSearchParams(location.search).get('demo') === '1';
-    const key = demo ? 'kagehama:drag-lab:demo:v2' : 'kagehama:drag-lab:v2';
+    const key = demo ? 'kagehama:drag-lab:demo:v3' : 'kagehama:drag-lab:v3';
     for (const method of ['setItem', 'clear', 'removeItem', 'getItem'] as const) {
       const native = Storage.prototype[method];
       Object.defineProperty(Storage.prototype, method, {
         value(...args: string[]) {
-          if (args[0] !== key && !(!demo && method === 'getItem' && args[0] === 'kagehama:drag-lab:v1')) throw new Error('Forbidden storage access: ' + method);
+          if (args[0] !== key && !(method==='getItem'&&args[0]===key.replace(':v3',':v2')) && !(!demo && method === 'getItem' && args[0] === 'kagehama:drag-lab:v1')) throw new Error('Forbidden storage access: ' + method);
           return Reflect.apply(native, this, args);
         },
       });
@@ -125,7 +125,7 @@ for (const touch of [false, true]) {
     });
 
     test('new save to first crew collection, reload, offline cap and isolated reset', async ({ page, baseURL }) => {
-      test.setTimeout(60000);
+      test.setTimeout(110000);
       const { click, action, advance, errors } = await prepare(page, baseURL, touch);
       const balance = (amount: string) => expect(page.locator('#balance')).toHaveText('¥' + amount);
       await click('[data-view=tuning]');
@@ -176,17 +176,18 @@ for (const touch of [false, true]) {
       await balance('10,500');
       await click('[data-view=crew]');
       await click('#crew-action');
+      await expect(page.locator('#crew-receipt')).toContainText('Dispatched');
       await click('[data-view=garage]');
       await expect(page.locator('#race')).toBeEnabled();
       await page.clock.fastForward(31000);
       await page.reload();
-      await expect(page.locator('#bank')).toContainText('¥300 ready');
+      await expect(page.locator('#bank')).toContainText('¥13 ready');
       await click('#bank');
       await click('#crew-action');
-      await balance('10,800');
+      await balance('10,513');
       await expect(page.locator('#crew-action')).toBeDisabled();
       await page.reload();
-      await balance('10,800');
+      await balance('10,513');
       await expect(page.locator('#bank')).toContainText('¥0 ready');
       await page.clock.setFixedTime(new Date('2025-12-30T01:00:00Z'));
       await page.reload();
@@ -195,13 +196,23 @@ for (const touch of [false, true]) {
       await expect(page.locator('#crew-action')).toBeDisabled();
       await page.clock.setFixedTime(new Date('2026-01-03T01:00:00Z'));
       await page.reload();
-      await expect(page.locator('#bank')).toContainText('¥288,000 ready');
+      await expect(page.locator('#bank')).toContainText('¥12,480 ready');
       await click('#bank');
       await click('#crew-action');
+      await expect(page.locator('#crew-receipt')).toContainText('Paid');
       await page.reload();
-      await balance('298,800');
+      await balance('22,993');
       await expect(page.locator('.goal')).toContainText('Beat Rin');
       await expect(page.locator('#bank')).toContainText('¥0 ready');
+      // Seven more distinct shifts fund the original high-cost purchase sequence.
+      for(let day=4;day<=10;day++){
+        await page.clock.setFixedTime(new Date(Date.UTC(2026,0,day,1)));
+        await click('#bank');
+        await click('#crew-action');
+        await expect(page.locator('#crew-action')).toBeDisabled();
+        await click('[data-view=garage]');
+      }
+      await balance('110,353');
       // The crew can fund the setup. Only an active, faster run can award the title.
       await click('[data-view=tuning]');
       for (const key of ['slick','long']) {
@@ -224,17 +235,17 @@ for (const touch of [false, true]) {
       await expect(page.locator('#clock')).toHaveText('15.595');
       await action();
       await page.reload();
-      await balance('285,800');
+      await balance('97,353');
       await expect(page.locator('.goal')).toContainText('Dockyard champion');
       await click('[data-car=pico-rs]');
-      await balance('253,800');
+      await balance('65,353');
       await click('[data-view=tuning]');
       await expect(page.locator('[data-part=boost]')).toHaveCount(0);
       await click('[data-view=garage]');
       await click('[data-car=tora-85]');
-      await balance('211,800');
+      await balance('23,353');
       await click('[data-car=rz-t]');
-      await balance('211,800');
+      await balance('23,353');
       await click('#erase');
       await click('[value=erase]');
       await expect(page.locator('#choose-rz-t')).toBeVisible();
@@ -244,9 +255,9 @@ for (const touch of [false, true]) {
     });
 
     test('DRAG-002 migration, Ironworks, crew switch and separate demo', async ({page, baseURL}) => {
-      test.setTimeout(80000);
+      test.setTimeout(130000);
       const {click, advance, action, errors} = await prepare(page,baseURL,touch,true);
-      const normal = () => page.evaluate(() => localStorage['kagehama:drag-lab:v2']);
+      const normal = () => page.evaluate(() => localStorage['kagehama:drag-lab:v3']);
       const legacy = () => page.evaluate(() => localStorage['kagehama:drag-lab:v1']);
       const balance = (amount: string) => expect(page.locator('#balance')).toHaveText('¥'+amount);
       async function drive(shifts: number[], time: string) {
@@ -288,15 +299,17 @@ for (const touch of [false, true]) {
       await click('#crew-action');
       await balance('316,100');
       await click('[data-job=freight]');
-      await expect(page.locator('.rate')).toContainText('¥1,800');
+      await expect(page.locator('.rate')).toContainText('¥500');
       await click('#crew-action');
-      await page.clock.setFixedTime(new Date('2026-01-03T01:02:31Z'));
+      await expect(page.locator('#crew-receipt')).toContainText('Dispatched');
+      await page.clock.setFixedTime(new Date('2026-01-03T01:20:31Z'));
       await page.reload();
-      await expect(page.locator('#bank')).toContainText('¥1,800 ready');
+      await expect(page.locator('#bank')).toContainText('¥500 ready');
       await click('#bank');
       await click('#crew-action');
+      await expect(page.locator('#crew-receipt')).toContainText('Paid');
       await page.reload();
-      await balance('317,900');
+      await balance('316,600');
       await expect(page.locator('#bank')).toContainText('¥0 ready');
       await click('#profile-link');
       await expect(page.locator('.profiles')).toContainText('Demo');
@@ -315,7 +328,7 @@ for (const touch of [false, true]) {
       await balance('0');
       expect(await normal()).toEqual(snapshot);
       await click('#profile-link');
-      await balance('317,900');
+      await balance('316,600');
       await expect(page.locator('.goal')).toContainText('2/2 wins');
       await click('#erase');
       await click('[value=erase]');
@@ -330,13 +343,13 @@ for (const touch of [false, true]) {
     test('DRAG-004 pending v2 demo, early skip, instant rematch, tab hide and reload', async ({page,baseURL}) => {
       test.setTimeout(80000);
       const {click, action, advance, errors} = await prepare(page,baseURL,touch);
-      const normal = await page.evaluate(() => localStorage['kagehama:drag-lab:v2']);
+      const normal = await page.evaluate(() => localStorage['kagehama:drag-lab:v3']);
       await page.addInitScript(old => {
         if (location.search === '?demo=1' && !localStorage['kagehama:drag-lab:demo:v2']) {
           localStorage['kagehama:drag-lab:demo:v2'] = old;
         }
       },JSON.stringify(pendingDemo));
-      const save = () => page.evaluate(() => JSON.parse(localStorage['kagehama:drag-lab:demo:v2']));
+      const save = () => page.evaluate(() => JSON.parse(localStorage['kagehama:drag-lab:demo:v3']));
       await page.emulateMedia({reducedMotion:'reduce'});
       await click('#profile-link');
       await expect(page.locator('[data-claim]')).toBeVisible();
@@ -405,7 +418,7 @@ for (const touch of [false, true]) {
       await page.reload();
       expect(await save()).toMatchObject({cash:52000,last:{id:4,claimed:true}});
       await expect(page.locator('[data-claim]')).toHaveCount(0);
-      expect(await page.evaluate(() => localStorage['kagehama:drag-lab:v2'])).toEqual(normal);
+      expect(await page.evaluate(() => localStorage['kagehama:drag-lab:v3'])).toEqual(normal);
       expect(errors).toEqual([]);
     });
 
@@ -442,7 +455,7 @@ for (const touch of [false, true]) {
       });
       const {click, action, advance, errors} = await prepare(page,baseURL,touch);
       const audio = () => page.evaluate(() => Reflect.get(window,'readings'));
-      const save = () => page.evaluate(() => JSON.parse(localStorage['kagehama:drag-lab:v2']));
+      const save = () => page.evaluate(() => JSON.parse(localStorage['kagehama:drag-lab:v3']));
       await click('#race');
       expect(await audio()).toMatchObject({voices:0,state:'off'});
       await click('#sound');
@@ -490,7 +503,7 @@ for (const touch of [false,true]) {
     test('DRAG-005 preview, swap, silent launch, perfect shift, skip and fast rematch', async ({page,baseURL}) => {
       test.setTimeout(60000);
       const {action,advance,errors} = await prepare(page,baseURL,touch);
-      const demo = () => page.evaluate(() => JSON.parse(localStorage['kagehama:drag-lab:demo:v2']));
+      const demo = () => page.evaluate(() => JSON.parse(localStorage['kagehama:drag-lab:demo:v3']));
       const fits = async () => {
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       };
@@ -579,7 +592,7 @@ test('DRAG-005 opens the DRAG-004 pending receipt and settles once', async ({pag
   },JSON.stringify(previousDemo));
   await click('#profile-link');
   await expect(page.locator('[data-claim]')).toBeVisible();
-  expect(await page.evaluate(()=>JSON.parse(localStorage['kagehama:drag-lab:demo:v2']))).toEqual(previousDemo);
+  expect(await page.evaluate(()=>JSON.parse(localStorage['kagehama:drag-lab:demo:v3']))).toEqual(previousDemo);
   await click('[data-claim]');
   await page.reload();
   await expect(page.locator('[data-claim]')).toHaveCount(0);

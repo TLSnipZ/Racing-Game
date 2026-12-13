@@ -26,9 +26,13 @@ export const courses = {
 };
 export const stripFor = (id: RivalId): Strip => id === 'mei' ? 'foundry' : id === 'kai' ? 'mill' : 'dockyard';
 export const industrialRival = (distance: Distance) => distance === 201 ? 'mei' : 'kai';
-export const jobs = {
+const priorJobs = {
   detail: findBusiness('ward-detail')!,
   freight: { name: 'Mill freight', cycleMs: 120000, payoutYen: 1800 },
+};
+export const jobs = {
+  detail: {name:'Sprint dispatch',cycleMs:30000},
+  freight: {name:'City courier',cycleMs:1200000},
 };
 export type Job = keyof typeof jobs;
 const tires = findPart('aoba-street-tires')!;
@@ -86,6 +90,7 @@ export type Save = {
   version: 2; job: Job; mei: boolean; kai: boolean; active: CarId; garage: Partial<Record<CarId, GarageCar>>;
   cash: number; nori: boolean; rin: boolean; last: Slip | null;
   crewStart: number | null; seen: number;
+  assignment?: {car:CarId; score:number; legacyCycles:number};
 };
 
 export function start(id: CarId): Save {
@@ -184,27 +189,54 @@ export function collect(s: Save, id: number): Save {
   return next;
 }
 
-// One saved anchor, one active contract. A capped return starts a fresh
-// cycle on collection. A normal collection keeps the unfinished fraction.
-export function production(s: Save, now: number) {
-  const { cycleMs, payoutYen } = jobs[s.job];
-  const running = s.crewStart !== null;
-  const clockError = !isEmpireTime(now) || now < s.seen || (s.crewStart !== null && now < s.crewStart);
-  const elapsed = clockError || s.crewStart === null ? 0 : Math.min(BUSINESS_STORAGE_MS, now - s.crewStart);
-  const full = elapsed === BUSINESS_STORAGE_MS;
-  const partial = elapsed % cycleMs;
-  return { running, clockError, full, amountYen: Math.floor(elapsed / cycleMs) * payoutYen,
-    percent: full ? 100 : 100 * partial / cycleMs, remainingMs: cycleMs - partial,
-    nextAnchorMs: full ? now : now - partial };
+// Prices are quoted from the installed build and frozen for the dispatch.
+// Neither changing the driver nor editing parts reprices past orders.
+export function offer(s:Save,job:Job,id:CarId){
+  const car=s.garage[id];
+  if(!car)throw Error('Choose a car you own.');
+  const {build}=setup(id,car.fitted);
+  const score=job==='detail'?Math.round(1000*build.powerPs/build.weightKg):build.reliability;
+  return {car:id,score,legacyCycles:0};
+}
+export function net(job:Job,score:number){
+  return job==='detail'?Math.max(10,Math.min(16,10+Math.floor((score-110)/6))):160+5*score;
 }
 
-export function crew(s: Save, now: number, requested: Job = s.job): Save {
-  if (!s.nori) throw new Error('Beat Nori on the strip to unlock this job.');
-  if (requested === 'freight' && !s.rin) throw new Error('Beat Rin first.');
-  const row = production(s, now);
-  if (row.clockError) throw new Error('Check device time.');
-  const restart = !row.running || requested !== s.job;
-  if (!restart && !row.amountYen) throw new Error('No completed orders.');
-  return { ...s, job: requested, crewStart: restart ? now : row.nextAnchorMs,
-    cash: s.cash + row.amountYen, seen: now };
+// Older builds have no crew car. Keep their earned cycles and the in-flight
+// order at the quoted rate. Subsequent orders use the new contract.
+export function inherited(s:Save){
+  const cycle=priorJobs[s.job].cycleMs;
+  const elapsed=Math.min(BUSINESS_STORAGE_MS,s.seen-s.crewStart!);
+  return {...offer(s,s.job,s.active),legacyCycles:Math.min(BUSINESS_STORAGE_MS/cycle,1+Math.floor(elapsed/cycle))};
+}
+
+export function production(s: Save, now: number) {
+  const running=s.crewStart!==null;
+  const clockError=!isEmpireTime(now)||now<s.seen||(running&&now<s.crewStart!);
+  const elapsed=clockError||!running?0:Math.min(BUSINESS_STORAGE_MS,now-s.crewStart!);
+  const full=elapsed===BUSINESS_STORAGE_MS;
+  const contract=s.assignment??(running?inherited(s):offer(s,s.job,s.active));
+  const old=priorJobs[s.job];
+  const carried=Math.min(contract.legacyCycles,Math.floor(elapsed/old.cycleMs));
+  const prior=carried<contract.legacyCycles;
+  const cycleMs=prior?old.cycleMs:jobs[s.job].cycleMs;
+  const rest=elapsed-carried*old.cycleMs;
+  const count=Math.floor(rest/cycleMs);
+  const partial=rest%cycleMs;
+  const amountYen=carried*old.payoutYen+count*net(s.job,contract.score);
+  return {running,clockError,full,amountYen,orders:carried+count,elapsed,carried,contract,
+    percent:full?100:100*partial/cycleMs,remainingMs:full?0:cycleMs-partial,
+    nextAnchorMs:full?now:now-partial};
+}
+
+export function crew(s:Save,now:number,requested:Job=s.job,id:CarId=s.assignment?.car??s.active):Save{
+  if(!s.nori)throw Error('Beat Nori on the strip to unlock this job.');
+  if(requested==='freight'&&!s.rin)throw Error('Beat Rin first.');
+  const row=production(s,now);
+  if(row.clockError)throw Error('Check device time.');
+  const restart=!row.running||requested!==s.job||row.contract.car!==id;
+  if(!restart&&!row.amountYen)throw Error('No completed orders.');
+  const assignment=restart?offer(s,requested,id):{...row.contract,legacyCycles:0};
+  return {...s,job:requested,assignment,crewStart:restart?now:row.nextAnchorMs,
+    cash:s.cash+row.amountYen,seen:now};
 }

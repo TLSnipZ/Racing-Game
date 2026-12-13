@@ -15,7 +15,7 @@ for(const mobile of [false,true]){
  await p.clock.pauseAt(new Date('2026-01-03T01:00:02Z'));
  const click=sel=>mobile?p.locator(sel).first().tap():p.locator(sel).first().click();
  const press=()=>mobile?click('#action'):p.keyboard.press('Space');
- const save=()=>p.evaluate(()=>JSON.parse(localStorage['kagehama:drag-lab:demo:v2']));
+ const save=()=>p.evaluate(()=>JSON.parse(localStorage['kagehama:drag-lab:demo:v3']));
  await p.goto(url+'?demo=1&track=foundry');
  for(const id of ['rz-t','pico-rs','tora-85']){
    const snap=async label=>{

@@ -74,14 +74,14 @@ it('preserves partial orders, caps at eight hours, ignores rollback and never un
   expect(() => crew({ ...s, seen:120000 },110000)).toThrow();
   expect(production(s,79999).amountYen).toBe(0);
   const once = crew(s,95000);
-  expect(once).toMatchObject({ cash:300, crewStart:80000 });
+  expect(once).toMatchObject({ cash:11, crewStart:80000 });
   expect(() => crew(once,95000)).toThrow();
-  expect(production(once,110000).amountYen).toBe(300);
+  expect(production(once,110000).amountYen).toBe(11);
   const day = 86400000;
   const full = crew(once,day);
-  expect(full).toMatchObject({ cash:288300, crewStart:day, rin:false });
+  expect(full).toMatchObject({ cash:10571, crewStart:day, rin:false });
   expect(() => crew(full,day)).toThrow();
-  expect(production(full,day + 30000).amountYen).toBe(300);
+  expect(production(full,day + 30000).amountYen).toBe(11);
   expect(race(full,201).phase).toBe('finished');
 });
 

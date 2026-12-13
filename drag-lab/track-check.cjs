@@ -5,7 +5,7 @@ const dir=process.argv[2]+'/'; fs.mkdirSync(dir,{recursive:true}); const touch=p
 const file=fs.readFileSync('drag-lab/dist/pages/index.html');
 const remote=process.argv.includes('--public');
 const fixture=fs.readFileSync('tests/fixtures/save-v10.json','utf8');
-const source='kagehama:save',normal='kagehama:drag-lab:v2',demo='kagehama:drag-lab:demo:v2';
+const source='kagehama:save',normal='kagehama:drag-lab:v3',demo='kagehama:drag-lab:demo:v3';
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
  try{
@@ -21,7 +21,7 @@ const source='kagehama:save',normal='kagehama:drag-lab:v2',demo='kagehama:drag-l
  await page.addInitScript(({normal,demo})=>{
    const active=new URLSearchParams(location.search).get('demo')==='1'?demo:normal;
    const check=(method,k)=>{
-     if(k===active||active===normal&&method==='getItem'&&k==='kagehama:drag-lab:v1')return;
+     if(k===active||method==='getItem'&&k===active.replace(':v3',':v2')||active===normal&&method==='getItem'&&k==='kagehama:drag-lab:v1')return;
      window.badStorage([method,String(k)]);throw Error('Forbidden storage access');
    }
    const storage=localStorage;
@@ -146,7 +146,7 @@ const source='kagehama:save',normal='kagehama:drag-lab:v2',demo='kagehama:drag-l
  }
  await click('#leave');
  const reset=async()=>{await click('#erase');await click('#wipe [value=erase]');await page.clock.runFor(100)};
- await reset();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('kagehama:drag-lab:demo:v2')).cash===0,null,{polling:100});await page.reload();
+ await reset();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('kagehama:drag-lab:demo:v3')).cash===0,null,{polling:100});await page.reload();
  const done=await snapshot();
  assert.equal(JSON.parse(done[demo]).cash,0);assert.equal(done[normal],saved);
  await click('#profile-link'); await page.waitForURL(u=>!u.search);

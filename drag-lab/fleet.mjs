@@ -23,7 +23,7 @@ try {
     await page.goto('http://drag-lab.test/?demo=1');
     const click=selector=>mobile?page.locator(selector).tap():page.locator(selector).click();
     const action=()=>mobile?click('#action'):page.keyboard.press('Space');
-    const wallet=()=>page.evaluate(()=>JSON.parse(localStorage['kagehama:drag-lab:demo:v2']));
+    const wallet=()=>page.evaluate(()=>JSON.parse(localStorage['kagehama:drag-lab:demo:v3']));
     await page.evaluate(()=>document.fonts.ready);
     for(const id of ids) {
       const prefix=out+'/'+id+(mobile?'-360':'');

@@ -58,21 +58,21 @@ it('requires a collected Rin victory and enforces the event distance', () => {
 it('pays complete orders at the old rate on a switch and resets only the partial order', () => {
   const short = crew(demoStart(),0);
   const long = crew(demoStart(),0,'freight');
-  expect(production(short,90000).amountYen).toBe(900);
+  expect(production(short,90000).amountYen).toBe(39);
   expect(production(long,90000).amountYen).toBe(0);
-  expect(production(short,hour).amountYen).toBe(36000);
-  expect(production(long,hour).amountYen).toBe(54000);
+  expect(production(short,hour).amountYen).toBe(1560);
+  expect(production(long,hour).amountYen).toBe(1500);
   const switched = crew(short,105000,'freight');
-  expect(switched).toMatchObject({ cash:900, crewStart:105000, job:'freight' });
+  expect(switched).toMatchObject({ cash:39, crewStart:105000, job:'freight' });
   expect(() => crew(switched,104999,'detail')).toThrow('time');
-  expect(() => crew(switched,224999)).toThrow('No completed');
-  const paid = crew(switched,225001);
-  expect(paid.cash).toBe(2700);
-  expect(() => crew(paid,225001)).toThrow();
-  const back = crew(paid,225010,'detail');
-  expect(back.cash).toBe(2700);
-  expect(production(back,255010).amountYen).toBe(300);
-  expect(crew(long,24*hour)).toMatchObject({ cash:432000, crewStart:24*hour, mei:false, kai:false });
+  expect(() => crew(switched,1304999)).toThrow('No completed');
+  const paid = crew(switched,1305001);
+  expect(paid.cash).toBe(539);
+  expect(() => crew(paid,1305001)).toThrow();
+  const back = crew(paid,1305010,'detail');
+  expect(back.cash).toBe(539);
+  expect(production(back,1335010).amountYen).toBe(13);
+  expect(crew(long,24*hour)).toMatchObject({ cash:12000, crewStart:24*hour, mei:false, kai:false });
 });
 
 function storageFor(old: unknown) {
@@ -89,7 +89,7 @@ it.each([before,pending,champion])('imports the original DRAG-002 snapshot once'
   const { storage,data } = storageFor(fixture);
   const original = JSON.stringify(fixture);
   const s = read(storage)!;
-  expect(s).toEqual({ ...fixture, version:2, job:'detail', mei:false, kai:false });
+  expect(s).toMatchObject({ ...fixture, version:2, job:'detail', mei:false, kai:false });
   expect(production(s,fixture.crewStart+30000).amountYen).toBe(300);
   if (!s.rin) expect(() => makeRun(s,402,'kai')).toThrow('Rin');
   if (!s.last!.claimed) {
@@ -197,4 +197,48 @@ it('007B: cross-over with fixed edges and independently timed shifts',()=>{
   expect(simulate(launch,402,true)).toEqual([2400,14660,154.62,4]);
   expect(simulate(speed,402,true)).toEqual([2455,14395,164.5,2]);
   expect(simulate({boost:'big'},201,true)[0]).toBeGreaterThan(simulate({boost:'boost'},201,true)[0]!);
+});
+
+describe('008A dispatch',()=>{
+  it.each([
+    ['pico-rs',11,600],['tora-85',12,550],['rz-t',13,500]
+  ] as const)('quotes %s and caps 7 days at the 8 h return', (id,sprint,courier)=>{
+    for(const job of ['detail','freight'] as const){
+      const s=crew(demoStart(),0,job,id);
+      const twenty=job==='detail'?40*sprint:courier;
+      expect(production(s,hour/3).amountYen).toBe(twenty);
+      for(const gap of [8*hour,7*24*hour]){
+        const returned=crew(s,gap);
+        expect(returned).toMatchObject({cash:24*twenty,active:'rz-t',crewStart:gap,mei:false,kai:false});
+        expect(()=>crew(returned,gap)).toThrow('No completed orders');
+      }
+    }
+  });
+  it('keeps the original quote through garage edits, and preserves completed orders on reassignment',()=>{
+    const s=crew(demoStart(),0,'detail','rz-t');
+    s.garage['rz-t']!.fitted.boost='big';
+    s.active='tora-85';
+    expect(production(s,61000).amountYen).toBe(26);
+    const switched=crew(s,61000,'freight','pico-rs');
+    expect(switched.cash).toBe(26);
+    expect(switched.crewStart).toBe(61000);
+    expect(switched.active).toBe('tora-85');
+    expect(switched.assignment?.car).toBe('pico-rs');
+    expect(()=>crew({...start('rz-t'),nori:true},0,'detail','pico-rs')).toThrow('own');
+  });
+  it('carries old freight cycles exactly once through the v2 import and does not restore after reset',()=>{
+    const {storage,data}=storageFor(before);
+    const source=KEY.replace(':v3',':v2');
+    const old=JSON.stringify({...demoStart(),crewStart:0,job:'freight',seen:240001});
+    data.set(source,old);
+    const loaded=read(storage)!;
+    expect(production(loaded,360000).amountYen).toBe(5400);
+    const paid=write(storage,loaded,crew(loaded,360000),360000);
+    expect(paid.cash).toBe(5400);
+    expect(production(read(storage)!,360000).amountYen).toBe(0);
+    expect(data.get(source)).toBe(old);
+    clearProfile(storage,KEY);
+    expect(read(storage)).toBeNull();
+    expect(data.get(source)).toBe(old);
+  });
 });

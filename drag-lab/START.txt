@@ -1,4 +1,4 @@
-DRAG-007B   |   Sport, Pro und zwei Leistungs-Setups pro Auto
+DRAG-008A   |   Crew und Offline-Fortschritt
 
 ZIP vollständig entpacken. Einen eventuell laufenden Server auf Port 4176
 mit Strg+C beenden. Start.cmd doppelklicken und das Fenster offen lassen.
@@ -12,10 +12,10 @@ Demo      http://127.0.0.1:4176/?demo=1
 
 Schnelltest für Nico
 
-1. Für 007B ein frisches Browserprofil verwenden. Normal und Demo bleiben
+1. Für 008A ein frisches Browserprofil verwenden. Normal und Demo bleiben
    getrennt. In der frischen Demo sind alle Teile bezahlt und Nori und Rin
    besiegt. Bestehende Teststände behalten ihre Käufe, Siege und Optik.
-   Für den Rückvergleich 007A in einem anderen Browserprofil starten,
+   Für den Rückvergleich 007B in einem anderen Browserprofil starten,
    da es neue Teile nicht kennt. Server vor dem Wechsel mit Strg+C beenden.
 
 2. In der Demo Akari RZ-T wählen. Unter Race Foundry auswählen, dann Tuning.
@@ -49,3 +49,10 @@ Normalspiel
 Nori schaltet Close five frei, Rin die Pro-Teile. Für frühere Siege ist
 kein neuer Lauf erforderlich. Teile können jederzeit auf Stock zurück.
 Nur beim RZ-T gibt es einen Boost-Slot. Details und Zeiten in Vergleich.md.
+
+Crew
+In der Demo unter Crew den RZ-T für Sprint dispatch oder den Pico für
+City courier wählen. Confirm dispatch startet den Auftrag. Nach 30 Sekunden
+bzw. 20 Minuten Crew öffnen und Collect drücken. Ein Auto bleibt fahrbar.
+Im Normalspiel schaltet Nori den Sprint frei, Rin die Kurierfahrten.
+Bitte HTTPS oder localhost mit Web Locks verwenden.

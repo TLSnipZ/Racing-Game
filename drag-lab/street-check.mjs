@@ -7,7 +7,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 const path=resolve('drag-lab/dist/pages/index.html');
 const url='http://drag.test/';
 const old=readFileSync('drag-lab/fixtures/006b.json','utf8');
-const normal='kagehama:drag-lab:v2', demo='kagehama:drag-lab:demo:v2';
+const normal='kagehama:drag-lab:v3', demo='kagehama:drag-lab:demo:v3';
 try{
 for(const mobile of [false,true]){
  const width=mobile?360:1366;

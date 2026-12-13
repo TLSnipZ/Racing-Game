@@ -904,3 +904,28 @@ main { padding-top:clamp(10px,2.4vh,24px) }
   #home .banks button{font-size:11px;padding:4px}
   #home .banks input{font-size:16px}
 }
+
+/* One crew slot. The running contract stays visible while comparing cars. */
+.dispatch {gap:10px}
+.dispatch h2 {margin:0}
+.dispatch-cars {display:grid;grid-template-columns:repeat(auto-fit,minmax(28%,1fr));gap:7px}
+#home .dispatch-cars button {flex-direction:column;gap:4px;padding:8px 3px;min-width:0;background:#111b26;border:0;border-bottom:3px solid transparent}
+#home .dispatch-cars [aria-pressed=true] {border-color:var(--accent);background:#342d26}
+.dispatch-cars .profile {width:min(100%,165px)}
+.dispatch-cars strong {font:700 17px var(--display)}
+.manifest {display:flex;align-items:center;gap:24px}
+.manifest .rate {margin:0;white-space:nowrap}
+.manifest p strong,#crew-receipt {color:var(--green)}
+.crew-slip {background:#0d141e;padding:12px;border-left:3px solid var(--accent)}
+.crew-slip progress {height:8px}
+.crew-slip p {font-variant-numeric:tabular-nums}
+#crew-receipt {display:block;font:700 14px var(--mono)}
+#crew-receipt:not(:empty){margin-top:8px}
+@media(max-width:600px){
+  .dispatch{gap:8px}
+  .dispatch-cars strong{font-size:13px}
+  .manifest{display:block}
+  #home .manifest .rate{font-size:30px}
+  #home .dispatch p{font-size:12px}
+  #home .dispatch-cars small{font-size:9px}
+}

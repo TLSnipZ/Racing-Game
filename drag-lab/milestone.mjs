@@ -45,7 +45,25 @@ try{
  assert.equal(await p.textContent('#paid'),'Training · No rewards');await snap('finish');
  await click('#leave');
  console.log(url,'setup switch, Foundry 11.500 OK');
- // CREW
+ if(release!=='drag-007b'){
+   await click('[data-view=crew]');await click('[data-job=freight]');await click('[data-dispatch=pico-rs]');
+   assert.match(await p.textContent('.rate'),/¥600/);
+   await click('#crew-action');
+   await p.locator('#crew-receipt').filter({hasText:'Dispatched'}).waitFor();
+   const anchor=JSON.parse(await read(demo));
+   assert.equal(anchor.assignment.car,'pico-rs');
+   await p.clock.fastForward(1200000);
+   await p.reload();await click('#bank');
+   assert.match(await p.textContent('#return'),/¥600 ready/);
+   await snap('return');await click('#crew-action');
+   await p.locator('#crew-receipt').filter({hasText:'Paid'}).waitFor();
+   await snap('paid');await p.reload();
+   const after=JSON.parse(await read(demo));
+   assert.equal(after.cash,anchor.cash+600);assert.equal(after.active,anchor.active);
+   assert.equal(after.crewStart,anchor.crewStart+1200000);
+   assert.match(await p.textContent('#bank'),/¥0 ready/);
+   console.log('20 min courier, reload, paid exactly 600, reload OK');
+ }
  assert.equal(await read(normal),before);
  assert.equal(await read(legacy),old);assert.equal(await read('kagehama:save'),'protected');
  assert.deepEqual(errors,[]);console.log('PASS',release,mobile?'touch':'keyboard');

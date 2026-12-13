@@ -61,7 +61,7 @@ try {
       const encoded=await page.evaluate(ms=>window.sample(ms),Math.round(i*1000/fps));
       if(encoded) await writeFile(out+'/'+index+'-'+(i-69)+'.jpg',Buffer.from(encoded,'base64'));
     }
-    const last=await page.evaluate(()=>JSON.parse(localStorage['kagehama:drag-lab:demo:v2']).last);
+    const last=await page.evaluate(()=>JSON.parse(localStorage['kagehama:drag-lab:demo:v3']).last);
     assert.deepEqual([last.car,last.total,last.rival,last.claimed],['rz-t',11500,11980,false]);
     await page.close();
   }

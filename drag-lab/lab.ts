@@ -6,7 +6,7 @@ import { designs } from './finishers';
 import { drawTrack, landscapeReady } from './tracks';
 import { garagePhoto, parked, ready, setDress } from './sprites';
 import { carIds, profiles, type CarId } from './cars';
-import { collect, crew, finish, fit, jobs, models, options, parts, pending, prize, production, rivals,
+import { collect, crew, finish, fit, net, offer, jobs, models, options, parts, pending, prize, production, rivals,
   courses, eligible, demoStart, industrialRival, select, setup, slots, start, stripFor, type Job, type Part, type RivalId, type Save, type Slot } from './game';
 import { benchmark, type Distance, type Run, type Strip } from './simulation';
 import { clearProfile, DEMO, KEY, read, write } from './storage';
@@ -206,39 +206,87 @@ function tuning(s: Save) {
       <button id="test-fit" ${pending(s)?'disabled':''}>Train fitted setup · ${courses[stripFor(against)].name} ${distance} m</button>
       <button data-view="garage">Back to garage</button>${banks(s)}</article></div>`;
 }
-function crewPanel(s: Save) {
-  const job = jobs[selectedJob];
-  const switching = s.crewStart !== null && selectedJob !== s.job;
-  return `<article class="panel contract"><div class="depot"><img data-scene="mill" alt=""></div><small>Crew &nbsp; / &nbsp; 1 slot · 8 h cap</small>
-    ${s.rin ? `<div class="pair job-list">${(['detail','freight'] as const).map(id => {
-      const offer = jobs[id];
-      return `<button data-job="${id}" ${active(selectedJob === id)}>
-        ${offer.name}<small>${yen(offer.payoutYen)} net / ${offer.cycleMs / 1000} s</small></button>`;
-    }).join('')}</div>` : ''}
-    <h2>${job.name}</h2>
-    <p>${selectedJob === 'detail' ? 'Quick turnaround. Collect after a short race break.' :
-      'Longer hauls. Earn 50% more per hour away.'} Orders repeat offline.</p>
-    <div class="rate">${yen(job.payoutYen)} <small>net per ${job.cycleMs/1000} s</small></div>
-    ${switching ? '<p class="track-tip">Switching pays completed orders. The unfinished order loses its progress.</p>' : ''}
-    <progress max="100" id="progress"></progress><p id="return"></p>
-    <button class="primary" id="crew-action"></button><button data-view="garage">Back to garage</button>
+let selectedCar:CarId='rz-t';
+let receipt='';
+let busy=false;
+let observed=0;
+function crewTime(){
+  const now=Date.now();
+  if(now<observed)return -1;
+  observed=now;
+  return now;
+}
+function clock(ms:number){
+  const sec=Math.ceil(ms/1000);
+  return [Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(n=>String(n).padStart(2,'0')).join(':');
+}
+function crewPanel(s:Save){
+  const current=s.assignment;
+  const switching=!!current&&(selectedJob!==s.job||selectedCar!==current.car);
+  const quote=current&&!switching?current:offer(s,selectedJob,selectedCar);
+  const sprint=selectedJob==='detail';
+  const locked=!s.rin&&!sprint;
+  const amount=net(selectedJob,quote.score);
+  return `<article class="panel contract dispatch">
+    <div class="depot"><img data-scene="${sprint?'dockyard':'mill'}" alt=""></div>
+    <small>Crew / 01 &nbsp; · &nbsp; 1 slot &nbsp; · &nbsp; 8 h cap</small>
+    <h2>Night dispatch</h2>
+    <div class="pair job-list">${(['detail','freight'] as const).map(id=>`<button data-job="${id}" ${active(id===selectedJob)}>${jobs[id].name}<small>${id==='detail'?'30 sec':s.rin?'20 min':'20 min · Beat Rin'}</small></button>`).join('')}</div>
+    <div class="dispatch-cars">${carIds.filter(id=>s.garage[id]).map(id=>{
+      const c=current?.car===id&&s.job===selectedJob?current:offer(s,selectedJob,id);
+      return `<button data-dispatch="${id}" ${active(id===selectedCar)}>${parked(id,false,true)}<strong>${models[id].name}</strong><small>${yen(net(selectedJob,c.score))} / order</small></button>`;
+    }).join('')}</div>
+    <div class="manifest"><div class="rate">${yen(amount)}<small> net / ${sprint?'30 sec':'20 min'}</small></div>
+    <p>${sprint?`<strong>${quote.score} PS/t</strong> · More power per tonne helps short sprints. Bonus caps at ¥16.`:`<strong>${quote.score}/100 reliability</strong> · Dependable cars earn more on long deliveries.`}</p></div>
+    <p>Repeats automatically. Rate fixed at dispatch. You can still race and train.</p>
+    <div class="crew-slip"><small>${current?'Return / '+models[current.car].name:'Dispatch desk'}</small>
+    <p id="return" aria-live="polite"></p><progress max="100" id="progress"></progress>
+    <strong id="crew-receipt" role="status">${receipt}</strong></div>
+    ${switching?'<p class="track-tip">Switching collects finished orders and drops the unfinished one.</p>':''}
+    <button class="primary" id="crew-action" ${locked?'disabled':''}></button><button data-view="garage">Back to garage</button>
     </article>`;
 }
-function updateCrew() {
-  if (!save || !save.nori || home.hidden) return;
-  const p = production(save, Date.now());
-  const job = jobs[save.job];
-  const switching = p.running && selectedJob !== save.job;
-  const summary = p.clockError ? 'Clock moved back. Restore device time to collect.' :
-    `${job.name} · ${p.amountYen / job.payoutYen} orders · ${yen(p.amountYen)} ready${p.full ? ' · 8 h cap reached' : ''}`;
-  if (el('bank')) el('bank').textContent = summary;
-  if (!el('crew-action')) return;
-  (el('progress') as HTMLProgressElement).value = p.percent;
-  el('return').textContent = !p.running && !p.clockError ? 'Slot available' : summary +
-    (p.full || p.clockError ? '' : ' · Next in '+Math.ceil(p.remainingMs/1000)+' s');
-  el('crew-action').textContent = !p.running ? 'Start job' :
-    switching ? 'Switch · Collect '+yen(p.amountYen) : 'Collect · '+yen(p.amountYen);
-  (el('crew-action') as HTMLButtonElement).disabled = p.clockError || (p.running && !switching && !p.amountYen);
+function updateCrew(){
+  if(!save?.nori||home.hidden)return;
+  const p=production(save,crewTime());
+  const summary=p.clockError?'Clock moved back. Restore device time to collect.':
+    `${jobs[save.job].name} · ${p.orders} orders · ${yen(p.amountYen)} ready${p.full?' · 8 h cap reached':''}`;
+  if(el('bank'))el('bank').textContent=summary;
+  const button=el('crew-action') as HTMLButtonElement|null;
+  if(!button)return;
+  const switching=p.running&&(selectedJob!==save.job||selectedCar!==p.contract.car);
+  const locked=selectedJob==='freight'&&!save.rin;
+  const bar=el('progress') as HTMLProgressElement;
+  bar.hidden=!p.running;
+  bar.value=p.percent;
+  el('return').textContent=!p.running&&!p.clockError?'Slot available':summary+
+    (p.full||p.clockError?'':' · Next in '+clock(p.remainingMs))+
+    (p.running&&!p.clockError?' · '+clock(p.elapsed)+' accrued':'')+
+    (p.contract.legacyCycles?' · Previous rate for carried orders':'');
+  button.textContent=locked?'Beat Rin to unlock':!p.running?'Confirm dispatch':switching?'Confirm switch · Collect '+yen(p.amountYen):'Collect · '+yen(p.amountYen);
+  button.disabled=busy||locked||p.clockError||(p.running&&!switching&&!p.amountYen);
+}
+
+// Serialize competing claims across tabs. write() compares the complete saved
+// snapshot inside the lock. A stale page cannot replay a successful collection.
+async function dispatch(){
+  if(busy||!save)return;
+  if(!navigator.locks)return report('Crew requires Web Locks. Open this page over HTTPS or localhost.');
+  busy=true;
+  const prior=save, job=selectedJob, car=selectedCar;
+  receipt='';
+  updateCrew();
+  try{
+    await navigator.locks.request(profile,()=>{
+      if(save!==prior)throw Error('Garage changed. Review the order again.');
+      const now=crewTime();
+      const next=crew(prior,now,job,car);
+      const paid=next.cash-prior.cash;
+      commit(next);
+      receipt=paid?'Paid '+yen(paid)+' · Balance '+yen(next.cash):'Dispatched · '+models[car].name;
+    });
+  }catch(e){report(e instanceof Error?e.message:'Could not save dispatch.')}
+  finally{busy=false;paint()}
 }
 
 function stylePanel(s:Save){
@@ -337,6 +385,7 @@ export function init(openStrip: (distance: Distance, against: RivalId, free: boo
     if (dialog.returnValue === 'erase') attempt(() => {
       clearProfile(localStorage, profile);
       clearReferences();
+      observed=0;receipt="";
       save = null;
       failed = false;
       if (demo) commit(demoStart());
@@ -363,7 +412,7 @@ export function init(openStrip: (distance: Distance, against: RivalId, free: boo
         reviewing=null;
         view = d.view as View;
         draft=[...(save.garage[save.active]!.dress?.fitted??[])];
-        if (view === 'crew') selectedJob = save.job;
+        if (view === 'crew') {selectedJob=save.job;selectedCar=save.assignment?.car??save.active;receipt='';}
         preview = null;
         window.scrollTo(0,0);
       }
@@ -410,7 +459,9 @@ export function init(openStrip: (distance: Distance, against: RivalId, free: boo
         preview = null;
       }
       if (d.job) selectedJob = d.job as Job;
-      if (button.id === 'crew-action') commit(crew(save, Date.now(), selectedJob));
+      if(d.dispatch)selectedCar=d.dispatch as CarId;
+      if(d.job||d.dispatch)receipt='';
+      if(button.id==='crew-action')return void dispatch();
       const fromShop = button.id === 'test-fit';
       const free = button.id === 'practice' || fromShop;
       if ((free || button.id === 'race' && eligible(save,distance,against)) && !pending(save)) {
@@ -429,6 +480,6 @@ export function init(openStrip: (distance: Distance, against: RivalId, free: boo
   };
   setInterval(updateCrew, 500);
   window.addEventListener('pagehide', () => {
-    if (save && save.crewStart !== null) attempt(() => commit(save!));
+    if (!busy && save && save.crewStart !== null && Date.now()>save.seen)attempt(()=>commit(save!));
   });
 }
