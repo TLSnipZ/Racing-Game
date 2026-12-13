@@ -3,9 +3,8 @@ import { STARTER_CARS } from '../src/data/starters';
 import { findPart } from '../src/data/parts';
 import { BUSINESS_STORAGE_MS, findBusiness } from '../src/data/businesses';
 import { isEmpireTime } from '../src/domain/empireProduction';
-import type { RaceBuild } from '../src/domain/racingTypes';
 import { carIds, type CarId } from './cars';
-import { PLAYER, RIVAL, Run, type Distance, type Ratio, type Strip } from './simulation';
+import { PLAYER, RIVAL, Run, type DriveBuild, type Distance, type Ratio, type Strip } from './simulation';
 
 export const models = Object.fromEntries(carIds.map(id => [id, STARTER_CARS.find(car => car.id === id)!])) as
   Record<CarId, typeof STARTER_CARS[number]>;
@@ -36,10 +35,17 @@ const tires = findPart('aoba-street-tires')!;
 const slicks = findPart('senka-semi-slicks')!;
 const ecu = findPart('aoba-balanced-ecu')!;
 const turbo = findPart('kurogane-response-turbo')!;
+const big = findPart('kurogane-big-turbo')!;
+const light = findPart('senka-lightweight-kit')!;
 export const parts = {
   street: { slot: 'tires', name: tires.name, price: tires.priceYen, detail: '+8 grip · Faster launches until power limits pull. No extra PS.' },
   wide: { slot: 'tires', name: 'Wide Street', price: 10500, detail: '+12 grip · Stronger launch on loose asphalt. Wider wheels add 16 kg and slow the top end.' },
-  slick: { slot: 'tires', name: slicks.name, price: slicks.priceYen, detail: '+17 grip · Best launch. No extra pull once power limits acceleration.' },
+  slick: { slot: 'tires', name: slicks.name, price: slicks.priceYen, detail: '+17 grip · Quick launch. No extra pull once power limits acceleration.' },
+  radial: {slot:'tires',name:'Drag slicks',price:32000,detail:'+24 grip · Maximum bite off the line. Reinforced set adds 12 kg.'},
+  cluster: {slot:'box',name:'Close five',price:14500,detail:'Closer steps keep RPM up. Earlier upper shifts and less speed in fifth.'},
+  drag: {slot:'box',name:'Drag five',price:29000,detail:'Tall first three gears reduce shifts at speed. Larger RPM drops require strong pull.'},
+  light: {slot:'weight',name:light.name,price:light.priceYen,detail:'Remove 65 kg of interior trim. Less mass to accelerate, no added tire grip.'},
+  big: {slot:'boost',name:big.name,price:big.priceYen,detail:'+40% peak power · +15 kg. Slower spool, wheelspin under heavy boost. Replaces Response boost.'},
   close: { slot: 'ratio', name: 'Street 0.94', price: 6000, detail: '6% less speed per gear. More low-speed pull, less above 100 km/h. Shift sooner.' },
   short: { slot: 'ratio', name: 'Short final drive', price: 6000, detail: '13% less speed per gear. Strong pull down low, weaker at speed. May need a fifth gear shift.' },
   long: { slot: 'ratio', name: 'Long final drive', price: 6000, detail: '15% more speed per gear. Pulls harder at speed but softer at launch.' },
@@ -48,8 +54,28 @@ export const parts = {
 } as const;
 export type Part = keyof typeof parts;
 export type Slot = typeof parts[Part]['slot'];
-export type GarageCar = { dress?: Dress; owned: Part[]; fitted: Partial<Record<Slot, Part>> };
-export const slots = (id: CarId): Slot[] => id === 'rz-t' ? ['tires','ratio','ecu','boost'] : ['tires','ratio','ecu'];
+export type Equipment = Partial<Record<Slot,Part>>;
+export type Bank = 'a'|'b';
+export type Preset = {name:string; fitted:Equipment};
+export type GarageCar = { dress?: Dress; owned: Part[]; fitted: Equipment; presets?:Partial<Record<Bank,Preset>> };
+const catalog:Partial<Record<Part,typeof turbo>>={street:tires,slick:slicks,ecu,boost:turbo,big,light};
+export function compatible(id:CarId,k:Part){
+  const item=catalog[k];
+  return Object.hasOwn(parts,k) && (!item || item.compatibleCatalogIds.some(v=>v===id)) &&
+    (parts[k].slot!=='boost'||models[id].engine.includes('Turbo'));
+}
+export function tier(k:Part){
+  if(['cluster','slick','boost'].includes(k))return 'Sport';
+  return ['big','drag','light','radial'].includes(k)?'Pro':'Street';
+}
+// Preserve access to every 007A part. Only new purchases have gates.
+export function gate(s:Save,k:Part){
+  if(s.garage[s.active]!.owned.includes(k))return '';
+  if(k==='cluster'&&!s.nori)return 'Beat Nori';
+  if(tier(k)==='Pro'&&!s.rin)return 'Beat Rin';
+  return '';
+}
+export const slots = (id: CarId): Slot[] => compatible(id,'boost') ? ['tires','ratio','ecu','boost','box','weight'] : ['tires','ratio','ecu','box','weight'];
 export const options = (slot: Slot) => (Object.keys(parts) as Part[]).filter(key => parts[key].slot === slot);
 
 export type Slip = {
@@ -69,7 +95,7 @@ export function start(id: CarId): Save {
 // This profile is always built from constants, never from the normal wallet.
 export function demoStart(): Save {
   const s = start('rz-t');
-  for (const id of carIds) s.garage[id] = { owned: slots(id).flatMap(options), fitted: {} };
+  for (const id of carIds) s.garage[id] = { owned: slots(id).flatMap(options).filter(k=>compatible(id,k)), fitted: {} };
   return { ...s, nori: true, rin: true };
 }
 
@@ -82,7 +108,8 @@ export function select(s: Save, id: CarId): Save {
 
 export function fit(s: Save, slot: Slot, part?: Part): Save {
   const car = s.garage[s.active]!;
-  if (!slots(s.active).includes(slot) || (part && parts[part].slot !== slot)) throw new Error('Incompatible part.');
+  if (!slots(s.active).includes(slot) || (part && (!compatible(s.active,part)||parts[part].slot !== slot))) throw new Error('Incompatible part.');
+  if(part && gate(s,part))throw Error(gate(s,part)+' to unlock '+parts[part].name+'.');
   const purchase = part && !car.owned.includes(part) ? part : undefined;
   const price = purchase ? parts[purchase].price : 0;
   if (s.cash < price) throw new Error('Not enough test yen. The strip is free.');
@@ -103,13 +130,17 @@ const ratings = {
 export function setup(id: CarId, fitted: GarageCar['fitted']) {
   const car = models[id];
   const rubber = fitted.tires === 'street' ? tires : fitted.tires === 'slick' ? slicks : null;
-  const boost = id === 'rz-t' && fitted.boost ? turbo.modifiers : {};
+  const large = fitted.boost==='big' && compatible(id,'big');
+  const boost = large ? big.modifiers : fitted.boost==='boost' && compatible(id,'boost') ? turbo.modifiers : {};
   const calibration = fitted.ecu === 'ecu' ? ecu.modifiers.powerBps! : 0;
   const wide = fitted.tires === 'wide';
-  const build: RaceBuild = {
-    ...ratings[id], grip: ratings[id].grip + (wide ? 12 : rubber?.modifiers.grip ?? 0),
+  const radial = fitted.tires==='radial';
+  const build: DriveBuild = {
+    ...(large ? {large:true} : {}),
+    ...(fitted.box==='cluster'||fitted.box==='drag' ? {box:fitted.box} : {}),
+    ...ratings[id], grip: ratings[id].grip + (radial ? 24 : wide ? 12 : rubber?.modifiers.grip ?? 0),
     powerPs: Math.round(car.hp * (10000 + calibration + (boost.powerBps ?? 0)) / 10000),
-    weightKg: car.weightKg + (wide ? 16 : 0) + (boost.weightKg ?? 0),
+    weightKg: car.weightKg + (radial ? 12 : wide ? 16 : 0) + (boost.weightKg ?? 0) + (fitted.weight==="light"?light.modifiers.weightKg!:0),
     engineCondition: car.engineCondition, transmissionCondition: car.transmissionCondition,
   };
   const ratio: Ratio = fitted.ratio === 'close' || fitted.ratio === 'short' || fitted.ratio === 'long' ? fitted.ratio : 'stock';

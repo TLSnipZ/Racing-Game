@@ -184,3 +184,75 @@ it.each(stock006)('matches DRAG-006B stock $id $track $d m',row=>{
   expect(run.player.speed*3.6).toBeCloseTo(row.speed,8);
   expect(run.player.shifts).toEqual(row.shifts);
 });
+
+import {applyPreset,inspectPreset,storePreset} from './presets';
+import {compatible,demoStart,parts,slots,type Equipment,type Part} from './game';
+import oldStreet from './fixtures/007a.json';
+import oldStyle from './fixtures/006b.json';
+
+describe('007B performance workshop',()=>{
+  it.each(carIds)('%s keeps compatible parts exclusive and bills only new purchases',id=>{
+    const base={...start(id),cash:200000};
+    const sport={...base,nori:true};
+    const pro={...sport,rin:true};
+    const turbo=id==='rz-t';
+    expect(slots(id).includes('boost')).toBe(turbo);
+    expect(compatible(id,'boost')).toBe(turbo);
+    expect(compatible(id,'big')).toBe(turbo);
+    if(!turbo)expect(()=>fit(pro,'boost','big')).toThrow('Incompatible');
+    expect(()=>fit(base,'box','cluster')).toThrow('Beat Nori');
+    const close=fit(sport,'box','cluster');
+    expect(close.cash).toBe(185500);
+    expect(fit(fit(close,'box'),'box','cluster')).toEqual(close);
+    const list:Part[]=['radial','drag','light'];
+    if(turbo)list.push('big');
+    for(const k of list){
+      const part=parts[k];
+      expect(()=>fit(sport,part.slot,k)).toThrow('Beat Rin');
+      expect(()=>fit({...pro,cash:part.price-1},part.slot,k)).toThrow('Not enough');
+      const mounted=fit(pro,part.slot,k);
+      expect(mounted.cash).toBe(pro.cash-part.price);
+      expect(fit(fit(mounted,part.slot),part.slot,k)).toEqual(mounted);
+    }
+    const a=storePreset(close,'a','Sport');
+    const b=storePreset(fit({...a,rin:true},'box','drag'),'b','Pro');
+    const swapped=applyPreset(b,'a');
+    expect(swapped.garage[id]!.fitted).toEqual({box:'cluster'});
+    expect(applyPreset(swapped,'b')).toEqual(b);
+    expect(inspectPreset(b,'a').changes).toEqual(['box']);
+  });
+  it('replaces boost and never sums both turbos',()=>{
+    const s=fit(fit(demoStart(),'boost','boost'),'boost','big');
+    const car=s.garage['rz-t']!;
+    expect(setup('rz-t',car.fitted).build).toMatchObject({weightKg:1195,powerPs:217});
+    expect(setup('rz-t',fit(s,'boost').garage['rz-t']!.fitted).build.powerPs).toBe(155);
+  });
+  it('does not partially fit missing, mismatched, retired or incompatible parts',()=>{
+    const s=storePreset(fit({...start('pico-rs'),cash:50000},'tires','street'),'a','Test');
+    const car=s.garage['pico-rs']!;
+    for(const [fitted,message] of [
+      [{ratio:'short'},'Missing: Short final drive'],
+      [{box:'street'},'Incompatible: Street Sport Tires'],
+      [{boost:'big'},'Incompatible: Big-Frame Turbo'],
+      [{tires:'retired'},'Unknown part: retired']
+    ] as const){
+      car.presets!.a!.fitted=fitted as Equipment;
+      const before=JSON.stringify(s);
+      expect(()=>applyPreset(s,'a')).toThrow(message);
+      expect(JSON.stringify(s)).toEqual(before);
+    }
+  });
+  it.each([oldStyle,oldStreet])('round trips a predecessor save with appearance and equipment',fixture=>{
+    const raw=JSON.stringify(fixture);
+    const s=read({getItem:()=>raw} as unknown as Storage)!;
+    expect(s).toEqual(fixture);
+    const a=storePreset(s,'a','Original');
+    const stock=storePreset(fit(a,fixture===oldStyle?'tires':'ratio'),'b','Stock');
+    const loaded=read({getItem:()=>JSON.stringify(stock)} as unknown as Storage)!;
+    const final=applyPreset(loaded,'a');
+    expect(final.garage['rz-t']!.dress).toEqual(fixture.garage['rz-t'].dress);
+    expect(final.garage['rz-t']!.fitted).toEqual(fixture.garage['rz-t'].fitted);
+    expect(final.garage['rz-t']!.owned).toEqual(fixture.garage['rz-t'].owned);
+    expect(final.cash).toBe(s.cash);
+  });
+});

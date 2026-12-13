@@ -879,3 +879,28 @@ main { padding-top:clamp(10px,2.4vh,24px) }
   .parts b{overflow-wrap:anywhere}
   #strip.finished:has(#baseline:not([hidden])) .scene{height:clamp(222px,100svh - 418px,458px)}
 }
+
+/* Gearsets and named equipment snapshots share the existing workshop. */
+#home .shop .choices {display:grid;grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#home .shop .choices:has(>button:nth-child(4)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+#home .shop .choices:has(>button:nth-child(5)) {grid-template-columns:repeat(3,minmax(0,1fr))}
+#home .shop .choices button {padding:8px;gap:3px;line-height:1.15;min-height:53px}
+#home .shop [data-slot]:not([data-part=""]) small:first-child {color:#b4cadf;font-size:10px}
+#home .tuning {align-items:start}
+#home .tuning>* {min-width:0}
+#home .quote .profile {width:min(65%,255px)}
+#home .banks {border-top:1px solid #485562;padding-top:12px}
+#home .banks h3 {margin:0 0 5px}
+.banks>div {display:grid;align-items:center;gap:5px;grid-template-columns:15px minmax(0,1fr) auto auto;margin-top:8px}
+.banks input {width:100%;min-width:0;box-sizing:border-box;height:44px;background:#0d141e;color:#fff;border:1px solid #596776;padding:6px;font:600 14px Arial}
+.banks label,.changes strong {color:var(--accent)}
+#home .banks button {padding:5px 8px;min-height:44px;font-size:13px}
+#home .changes p {border-left:2px solid #b68348;padding-left:9px;margin:6px 0}
+.changes small {display:block}
+#home .compare b {overflow-wrap:anywhere;min-width:0}
+.parts:has(>div:nth-child(5)) {grid-template-columns:repeat(3,minmax(0,1fr));row-gap:8px}
+@media(max-width:720px){
+  #home .shop .choices:has(>button:nth-child(5)){grid-template-columns:1fr 1fr}
+  #home .banks button{font-size:11px;padding:4px}
+  #home .banks input{font-size:16px}
+}

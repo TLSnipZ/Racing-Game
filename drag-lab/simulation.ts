@@ -33,9 +33,11 @@ function tractionLimit(grip: number, strip: Strip) {
   return strip === 'foundry' ? dry * 0.65 + (grip - 50) * 0.02 : dry;
 }
 
-function lane(ratio: Ratio = 'stock') {
+const gearsets={cluster:[52,77,101,130,165],drag:[61,108,159,201,246]};
+export type DriveBuild = RaceBuild & {box?:keyof typeof gearsets;large?:boolean};
+function lane(ratio: Ratio = 'stock',box?:DriveBuild['box']) {
   return {
-    ratio, distance: 0, speed: 0, gear: 1, shiftUntil: 0,
+    ratio, box, distance: 0, speed: 0, gear: 1, shiftUntil: 0,
     shifts: [] as ('Early' | 'Perfect' | 'Late')[],
     reactionMs: null as number | null, sixtyMs: null as number | null, halfMs: null as number | null, finishMs: null as number | null,
   };
@@ -44,7 +46,7 @@ export type Lane = ReturnType<typeof lane>;
 
 function gearLimit(car: Lane) {
   const scale = car.ratio === 'close' ? .94 : car.ratio === 'short' ? 0.87 : car.ratio === 'long' ? 1.15 : 1;
-  return GEAR_LIMITS[car.gear - 1] * scale;
+  return (car.box?gearsets[car.box]:GEAR_LIMITS)[car.gear - 1] * scale;
 }
 
 export function rpm(car: Lane) {
@@ -62,7 +64,7 @@ function shift(car: Lane, ms: number) {
 
 // Arcade model. Each step covers [ms, ms + STEP_MS) relative to green.
 // Limit wheel force by traction, available power, then the current gear's redline.
-function drive(car: Lane, build: RaceBuild, ms: number, distance: Distance, strip: Strip) {
+function drive(car: Lane, build: DriveBuild, ms: number, distance: Distance, strip: Strip) {
   if (car.reactionMs === null || car.finishMs !== null) return;
   const dt = STEP_MS / 1000;
   const traction = tractionLimit(build.grip, strip);
@@ -72,7 +74,13 @@ function drive(car: Lane, build: RaceBuild, ms: number, distance: Distance, stri
   // Prototype final drives. Short trades top-end pull for wheel torque.
   const high = Math.max(0, Math.min(1, (car.speed - 24) / 8));
   const gearing = car.ratio === 'close' ? 1.06 - .18 * high : car.ratio === 'short' ? 1.13 - 0.42 * high : car.ratio === 'long' ? 0.97 + 0.12 * high : 1;
-  const pull = ms < car.shiftUntil ? 0 : Math.min(traction, watts * band * gearing / (build.weightKg * Math.max(1, car.speed)));
+  // The larger turbine reaches full boost at 5200 RPM. At the launch,
+  // excess wheel force beyond tire capacity can push the tire past peak grip.
+  const spool = build.large ? Math.max(0,Math.min(1,(rpm(car)-2800)/2400)) : 1;
+  const power = build.large ? watts*(.61+.39*spool) : watts;
+  const demand = power * band * gearing / (build.weightKg * Math.max(1, car.speed));
+  const spin = build.large && car.gear===1 ? spool*Math.max(0,demand/traction-1) : 0;
+  const pull = ms < car.shiftUntil ? 0 : Math.min(traction*(1-Math.min(.22,.24*spin)), demand);
   const drag = 0.12 + 0.38 * car.speed ** 2 / build.weightKg;
   const top = gearLimit(car) / 3.6;
   car.speed = Math.max(0, Math.min(top, car.speed + (pull - drag) * dt));
@@ -88,15 +96,15 @@ export class Run {
   player: Lane;
   readonly distance: Distance;
   readonly strip: Strip;
-  private readonly build: RaceBuild;
+  private readonly build: DriveBuild;
   private readonly opponent: RaceBuild;
 
-  constructor(distance: Distance = DISTANCE, build = PLAYER.build, ratio: Ratio = 'stock', opponent = RIVAL.build, strip: Strip = 'dockyard') {
+  constructor(distance: Distance = DISTANCE, build: DriveBuild = PLAYER.build, ratio: Ratio = 'stock', opponent = RIVAL.build, strip: Strip = 'dockyard') {
     this.strip = strip;
     this.distance = distance;
     this.build = { ...build };
     this.opponent = { ...opponent };
-    this.player = lane(ratio);
+    this.player = lane(ratio,build.box);
   }
 
   rival = lane();
@@ -153,7 +161,7 @@ export class Run {
 }
 
 // Same simulation as the strip. A consistent benchmark, never a playable result.
-export function benchmark(build: RaceBuild, ratio: Ratio, distance: Distance, strip: Strip = 'dockyard') {
+export function benchmark(build: DriveBuild, ratio: Ratio, distance: Distance, strip: Strip = 'dockyard') {
   const run = new Run(distance, build, ratio, RIVAL.build, strip);
   run.press(0);
   for (let t = STEP_MS; t <= 40000; t += STEP_MS) {

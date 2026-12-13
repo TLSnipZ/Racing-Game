@@ -1,46 +1,55 @@
-# DRAG-007A · Zwei Street-Setups für den Akari RZ-T
+# DRAG-007B · Akari RZ-T
 
-Beide Autos verwenden den Serien-Turbo ohne Response Boost. Optik spielt für die Messung keine Rolle. Im Spiel kostet das Training auf allen drei Strecken nichts. Die Demo hat beim ersten Start alle Leistungsteile im Besitz.
+Die zwei Leistungs-Setups nutzen dieselbe Serien-ECU und dasselbe erleichterte Interieur. Die Simulation verwendet weder Streckenboni für Teile noch abweichende Gegnerwerte. Die bewährte 007A-Achsübersetzung und die neue Gangabstufung sind voneinander unabhängig.
 
-| Setup | Reifen | Achse | ECU | PS | Grip | kg | Kauf aus Serie |
-|---|---|---|---|---:|---:|---:|---:|
-| A · Start | Wide Street | Short final drive | Serie | 155 | 63 | 1.196 | ¥16.500 |
-| B · Durchzug | Street Sport Tires | Long final drive | Balanced | 164 | 59 | 1.180 | ¥20.500 |
+| Merkmal | A · 201 m Grip | B · 402 m Top End |
+|---|---|---|
+| Reifen | Drag slicks | Track Semi-Slicks |
+| Achse | Stock | Long final drive |
+| ECU | Stock | Stock |
+| Turbo | Response boost | Big-Frame Turbo |
+| Gangabstufung | Close five | Drag five |
+| Gewichtsteil | Lightweight Interior Kit | Lightweight Interior Kit |
+| PS / Grip / kg | 189 / 75 / 1.135 | 217 / 68 / 1.130 |
+| Kauf aus Serie | ¥83.000 | ¥112.500 |
 
-## Gleiche Tastendrücke
+Beide zusammen kosten im Normalspiel ¥182.000, weil das Interieur nur einmal gekauft wird. In der frischen Demo sind die Teile vorhanden.
 
-Zeit ab Beginn des Countdowns in Millisekunden. Start bei 0, Launch bei 2.600, Schalten bei 5.500, 8.000 und 11.000. Auf der langen Strecke zusätzlich bei 15.000. Der kurze Lauf ist zu diesem Zeitpunkt bereits beendet. Die Reaktion beträgt immer 0,200 s und ist in der Gesamtzeit enthalten. Die 60 Fuß beginnen beim Anfahren. Das Zieltempo ist wie im Spiel gerundet.
+## Individuelle Schaltpunkte
 
-| Strecke | Setup | 60 Fuß | Gesamt | Zieltempo | Schaltungen |
-|---|---|---:|---:|---:|---|
-| Foundry 201 m | A | 3,005 s | **11,055 s** | 111 km/h | gut, spät, spät |
-| Foundry 201 m | B | 3,085 s | 11,670 s | 109 km/h | dreimal früh |
-| Mill Straight 402 m | A | 2,520 s | 16,820 s | 130 km/h | dreimal spät, gut |
-| Mill Straight 402 m | B | 2,530 s | **16,000 s** | 141 km/h | spät, dreimal früh |
+Die Reaktion beträgt 0,200 s und ist in der Gesamtzeit enthalten. Die 60 Fuß laufen ab dem Losfahren. Je Kombination wurden Schaltschwellen von 6.100 bis 6.800 U/min in 50er-Schritten verglichen. Gezeigt ist der schnellste gemessene Versuch mit ausschließlich guten Schaltungen. Das ist keine Garantie für einen manuellen Lauf.
 
-A gewinnt auf Foundry 0,080 s auf den ersten 60 Fuß. Die restliche Differenz entsteht unter anderem, weil der frühe erste Tastendruck zur kurzen Achse passt. Auf Mill bleiben davon nur 0,010 s Startvorsprung. Bei hohem Tempo begrenzt die kurze Achse den Durchzug. B hat zusätzlich neun PS und 16 kg weniger Masse. Die festen Eingaben lösen auf Mill bei beiden vier Schaltvorgänge aus.
+| Strecke | Setup | 60 Fuß | Gesamt | Zieltempo | Schaltschwelle |
+|---|---|---:|---:|---:|---:|
+| Foundry 201 m | A | 2,805 s | **10,245 s** | 123,60 km/h | 6.750 |
+| Foundry 201 m | B | 2,920 s | 10,490 s | 127,99 km/h | 6.750 |
+| Mill Straight 402 m | A | 2,395 s | 14,650 s | 154,58 km/h | 6.700 |
+| Mill Straight 402 m | B | 2,455 s | **14,305 s** | 165,08 km/h | 6.750 |
 
-## Kontrolllauf mit gleichem Schaltpunkt
+Auf Foundry nimmt A dem zweiten Wagen schon auf den ersten 60 Fuß 0,115 s ab. Der größere Turbo von B baut die Leistung später auf. Wenn im ersten Gang mehr Radkraft anliegt, als der Reifen übertragen kann, entsteht Schlupf. Das hängt vom verfügbaren Grip und der tatsächlichen Leistungsabgabe ab. B ist beim Überqueren der Linie schneller, holt den Rückstand aber erst auf der langen Strecke auf.
 
-Hier schaltet die Simulation jeweils bei 6.500 U/min. Diese Messung entspricht der Werkstattprognose. Der Schaltzeitpunkt unterscheidet sich jetzt zwischen den Setups.
+Auf Mill schaltet A viermal, B nur zweimal. Mit den längeren Gängen kann B den dritten Gang bis zum Ziel nutzen. Bei exakt 6.500 U/min wie in der Werkstatt bleibt der Gewinnerwechsel bestehen. Auf Foundry lauten die Zeiten A 10,260 s und B 10,535 s, auf Mill A 14,660 s und B 14,395 s.
 
-| Strecke | A | B | Schaltungen A / B |
-|---|---:|---:|---:|
-| Foundry | **10,925 s** | 11,040 s | 3 / 2 |
-| Mill Straight | 15,875 s | **15,455 s** | 4 / 3 |
+## Identische Tastendrücke
 
-Die kurze Achse braucht auf Mill den fünften Gang. Ein perfekter Gangwechsel unterbricht den Vortrieb für 120 ms. Der zusätzliche Wechsel erklärt nur einen Teil des Rückstands. Allein der Achswechsel von Short auf Long beim Serienwagen verbessert Mill von 16,000 auf 15,810 s. Die neue Zwischenstufe Street 0.94 erreicht mit Wide Street und Serien-ECU 10,940 s auf Foundry und 15,765 s auf Mill.
+Alle Zeiten für die Tastendrücke sind Millisekunden seit dem Start des Countdowns. Die feste Folge beginnt bei 0 und 2600. Geschaltet wird bei 5500, 8000 und 11000, auf Mill zusätzlich bei 15000.
 
-## Was die Teile bewirken
+| Strecke | Setup | 60 Fuß | Gesamt | Zieltempo |
+|---|---|---:|---:|---:|
+| Foundry | A | 2,805 s | **10,660 s** | 115,42 km/h |
+| Foundry | B | 2,920 s | 12,415 s | 90,96 km/h |
+| Mill | A | 2,385 s | 15,970 s | 146,67 km/h |
+| Mill | B | 2,455 s | **15,640 s** | 135,81 km/h |
 
-- Wide Street ist ein breiterer Radsatz im Reifenslot. Er bringt zwölf Grippunkte und 16 kg Zusatzgewicht. Die vorhandenen Street Sport Tires und Semi-Slicks behalten ihre Werte und Preise.
-- Street 0.94 reduziert die Geschwindigkeit je Gang um sechs Prozent. Der Kraftfaktor sinkt von 1,06 bei niedrigem Tempo auf 0,88 bei hohem Tempo. Der Übergang nutzt dieselbe Geschwindigkeitskurve wie die vorhandenen Achsen. Es gibt keinen streckenabhängigen Teilebonus.
-- Balanced ECU aus dem Teilekatalog kostet ¥8.000 und addiert sechs Prozent der Serienleistung. Pico und Tora sind Sauger, der RZ-T ist ein Turbo. Nur beim RZ-T bleibt der vorhandene Boost-Slot verfügbar. ECU und Boost addieren ihre Zuschläge auf die gleiche Serienbasis.
+Die feste Folge schaltet B auf Foundry dreimal zu früh. Auf Mill verliert A Zeit am Begrenzer und B schaltet zuletzt unnötig hoch. Deshalb unterscheiden sich die Abstände und Zielgeschwindigkeiten vom Versuch mit angepassten Schaltpunkten.
 
-Beispiel für einen misslungenen ECU-Wechsel auf Foundry mit sonst serienmäßigem RZ-T. Bei Eingaben nach 0, 2.600, 6.380, 9.385 und 12.790 ms bleiben die ersten 60 Fuß bei 3,250 s. Mit ECU wird der zweite Wechsel spät. Die Gesamtzeit steigt von 11,495 auf 11,525 s. Bei passend gesetzten Wechseln kann die ECU auch auf Foundry helfen.
+## Eingaben für die angepassten Läufe
 
-## Reproduktion
+Nach 0 und 2600 folgen die jeweiligen Schaltungen.
 
-Die Vergleichstabelle im Trainingsziel zeigt You links und die gespeicherte Reference rechts. Die große Anzeige darüber vergleicht weiterhin mit dem Rivalen. Die beigefügten Bilder zeigen B gegen die gespeicherte Referenz A.
+| Strecke | A | B |
+|---|---|---|
+| Foundry | 5525, 7100, 9045, 12260 | 7080, 11450 |
+| Mill Straight | 4690, 6115, 8030, 11190 | 5675, 10045 |
 
-Im Quellrepo laufen die Messungen mit npm run drag:test. Für den Browservergleich aus dem Repo-Stamm npm run drag:build, node drag-lab/pages.cjs und node drag-lab/street-check.mjs ausführen. CHROMIUM_PATH kann auf ein lokal installiertes Chromium zeigen. SHOTS legt bei Bedarf den Ausgabeordner fest. Der Browser lädt ausschließlich die lokale Datei.
+Zur Reproduktion aus dem Quellrepo npm run drag:build und node drag-lab/pages.cjs ausführen. Danach node drag-lab/sport-check.mjs für die feste Folge ausführen und für die angepassten Läufe --timed anhängen. CHROMIUM_PATH kann auf ein lokal installiertes Chromium zeigen. Die Screenshots zeigen B neben dem Referenzlauf A. Die Zeitkarte rundet das Zieltempo auf ganze km/h.

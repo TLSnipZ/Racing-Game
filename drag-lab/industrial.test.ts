@@ -158,3 +158,43 @@ describe('DRAG-007A street tuning',()=>{
     expect(tuned).toEqual({...base,powerPs:Math.round(base.powerPs*1.06),weightKg:base.weightKg+16,grip:base.grip+12});
   });
 });
+
+it('007B: cross-over with fixed edges and independently timed shifts',()=>{
+  const launch={tires:'radial',box:'cluster',boost:'boost',weight:'light'} as const;
+  const speed={tires:'slick',box:'drag',boost:'big',ratio:'long',weight:'light'} as const;
+  function simulate(fitted:GarageCar['fitted'],distance:Distance,automatic:boolean,target=6500){
+    const s=demoStart();
+    s.garage['rz-t']!.fitted=fitted;
+    const r=makeRun(s,distance,industrialRival(distance));
+    const edges=distance===201?[5500,8000,11000]:[5500,8000,11000,15000];
+    r.press(0);
+    for(let t=5;r.active&&t<30000;t+=5){
+      r.advance(t);
+      if(t===2600||(automatic?rpm(r.player)>=target&&r.player.gear<5:edges.includes(t)))r.press(t);
+    }
+    const result=[r.player.sixtyMs!-200,r.player.finishMs!,Number((r.player.speed*3.6).toFixed(2)),r.player.shifts.length];
+    if(automatic && r.player.shifts.some(grade=>grade!=='Perfect'))return [];
+    return result;
+  }
+  function best(fitted:GarageCar['fitted'],distance:Distance){
+    const results:number[][]=[];
+    for(let threshold=6100;threshold<=6800;threshold+=50){
+      const run=simulate(fitted,distance,true,threshold);
+      if(run.length)results.push([threshold,...run]);
+    }
+    return results.sort((a,b)=>a[2]-b[2])[0];
+  }
+  expect(best(launch,201)).toEqual([6750,2805,10245,123.6,4]);
+  expect(best(speed,201)).toEqual([6750,2920,10490,127.99,2]);
+  expect(best(launch,402)).toEqual([6700,2395,14650,154.58,4]);
+  expect(best(speed,402)).toEqual([6750,2455,14305,165.08,2]);
+  expect(simulate(launch,201,false)).toEqual([2805,10660,115.42,3]);
+  expect(simulate(speed,201,false)).toEqual([2920,12415,90.96,3]);
+  expect(simulate(launch,402,false)).toEqual([2385,15970,146.67,4]);
+  expect(simulate(speed,402,false)).toEqual([2455,15640,135.81,4]);
+  expect(simulate(launch,201,true)).toEqual([2805,10260,123.75,4]);
+  expect(simulate(speed,201,true)).toEqual([2920,10535,127.04,2]);
+  expect(simulate(launch,402,true)).toEqual([2400,14660,154.62,4]);
+  expect(simulate(speed,402,true)).toEqual([2455,14395,164.5,2]);
+  expect(simulate({boost:'big'},201,true)[0]).toBeGreaterThan(simulate({boost:'boost'},201,true)[0]!);
+});

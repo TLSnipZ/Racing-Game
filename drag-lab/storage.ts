@@ -1,6 +1,7 @@
+import {validPresets} from './presets';
 import {validDress} from './custom';
 import { carIds } from './cars';
-import { eligible, options, slots, type Save } from './game';
+import { eligible, compatible, options, slots, type Save } from './game';
 import { isEmpireTime } from '../src/domain/empireProduction';
 
 export const LEGACY = 'kagehama:drag-lab:v1';
@@ -23,7 +24,7 @@ function valid(s: Save) {
     const id = carIds.find(id => id === key);
     if (!id) return false;
     const car = s.garage[id]!;
-    return (car.dress===undefined||validDress(car.dress)) && Array.isArray(car.owned) && car.owned.every(p => slots(id).some(slot => options(slot).includes(p))) &&
+    return validPresets(car.presets) && (car.dress===undefined||validDress(car.dress)) && Array.isArray(car.owned) && car.owned.every(p => compatible(id,p) && slots(id).some(slot => options(slot).includes(p))) &&
       Object.entries(car.fitted).every(([key, p]) => car.owned.includes(p) &&
         slots(id).some(slot => slot === key && options(slot).includes(p)));
   });

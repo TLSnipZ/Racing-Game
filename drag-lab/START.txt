@@ -1,4 +1,4 @@
-DRAG-007A   |   Street-Tuning und Trainingsvergleich
+DRAG-007B   |   Sport, Pro und zwei Leistungs-Setups pro Auto
 
 ZIP vollständig entpacken. Einen eventuell laufenden Server auf Port 4176
 mit Strg+C beenden. Start.cmd doppelklicken und das Fenster offen lassen.
@@ -12,31 +12,40 @@ Demo      http://127.0.0.1:4176/?demo=1
 
 Schnelltest für Nico
 
-1. Für einen unabhängigen Vergleich mit 006B ein eigenes Browserprofil
-   verwenden. Im selben Profil unter derselben Adresse öffnet 007A auch
-   alte Drag-Spielstände. 006B kennt neue Teile anschließend nicht.
-   Ein neues Demo-Profil hat alle Leistungsteile im Besitz. In bestehenden
-   Demos bleiben die bisherigen Käufe erhalten. Bei Bedarf separat in einem
-   frischen Profil testen. Kein Reset des Normalstands erforderlich.
+1. Für 007B ein frisches Browserprofil verwenden. Normal und Demo bleiben
+   getrennt. In der frischen Demo sind alle Teile bezahlt und Nori und Rin
+   besiegt. Bestehende Teststände behalten ihre Käufe, Siege und Optik.
+   Für den Rückvergleich 007A in einem anderen Browserprofil starten,
+   da es neue Teile nicht kennt. Server vor dem Wechsel mit Strg+C beenden.
 
-2. In der Demo Akari RZ-T wählen. Unter Race Foundry antippen, dann Tuning.
-   A mit Wide Street und Short final drive montieren. ECU und Boost bleiben
-   auf Stock. Nach jeder Auswahl Fit free drücken. Die Vorschau allein
-   verändert das Auto nicht. Train fitted setup fährt mit montierten Teilen.
+2. In der Demo Akari RZ-T wählen. Unter Race Foundry auswählen, dann Tuning.
+   Nacheinander die Teile für A auswählen und jeweils mit Fit free montieren.
 
-3. Leertaste oder die große Taste unten startet die Ampel. Bei Launch!
-   erneut drücken, dann bei Shift! schalten. Save reference im Ergebnis
-   drücken und über Tuning zurück. Im Training gibt es weder Geld noch
-   Freischaltungen. Die große Zeit oben vergleicht mit dem Rivalen.
+   A · 201 m Grip                     B · 402 m Top End
+   Drag slicks                        Track Semi-Slicks
+   Stock (Final drive)                Long final drive
+   Stock (ECU)                        Stock (ECU)
+   Response boost                     Big-Frame Turbo
+   Close five                         Drag five
+   Lightweight Interior Kit           Lightweight Interior Kit
 
-4. B mit Street Sport Tires, Long final drive und Balanced ECU montieren.
-   Boost bleibt auf Stock. Wieder Train fitted setup wählen. Unten stehen
-   die Zeiten von B links unter You und von A rechts unter Reference.
-   Replace reference ersetzt nur die Messwerte für dieses Auto auf dieser
-   Strecke und Distanz. Ein Reload im selben Tab behält die Referenz.
-   Normalspiel und Demo sind getrennt. Beim Schließen des Tabs endet der
-   Vergleich. Es wird kein montierbares Setup gespeichert.
+3. Unter Performance setups den Namen für A eintragen und Save drücken.
+   Die Vorschau zählt nicht als montiert. Dann die Teile für B montieren
+   und unter B speichern. Overwrite ersetzt den Slot durch den aktuellen
+   Einbau und Namen. Compare bei A zeigt die Unterschiede. Apply free
+   montiert A ohne Einkauf. Cancel lässt B unverändert.
 
-5. Unter Race Mill Straight antippen und Schritte 2 bis 4 dort wiederholen.
-   Unter vergleichbar guten Schaltungen sollte B hier besser abschneiden.
-   Alle Messwerte und die genauen Eingaben stehen in Vergleich.md.
+4. Mit A über Train fitted setup starten. Leertaste oder große Taste unten
+   für Countdown, Launch und Schalten. Im Ziel Save reference wählen.
+   Über Tuning zurück und B mit Compare und Apply free anwenden. Erneut
+   trainieren. Unten steht B unter You neben A unter Reference. Die große
+   Anzeige oben bezieht sich auf den Rivalen. Training zahlt nichts aus.
+
+5. Über Race Mill Straight auswählen und den Vergleich wiederholen.
+   Die Setups bleiben pro Auto gespeichert. Die Referenz gilt im selben
+   Tab pro Auto, Strecke und Distanz, auch nach einem Reload.
+
+Normalspiel
+Nori schaltet Close five frei, Rin die Pro-Teile. Für frühere Siege ist
+kein neuer Lauf erforderlich. Teile können jederzeit auf Stock zurück.
+Nur beim RZ-T gibt es einen Boost-Slot. Details und Zeiten in Vergleich.md.
