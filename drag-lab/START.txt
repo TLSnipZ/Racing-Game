@@ -1,4 +1,4 @@
-DRAG-006B   |   Garage, Race und HUD + Style
+DRAG-007A   |   Street-Tuning und Trainingsvergleich
 
 ZIP vollständig entpacken. Einen eventuell laufenden Server auf Port 4176
 mit Strg+C beenden. Start.cmd doppelklicken und das Fenster offen lassen.
@@ -10,24 +10,33 @@ Windows-Alternative bei installiertem py-Launcher
 Normal    http://127.0.0.1:4176/
 Demo      http://127.0.0.1:4176/?demo=1
 
-1. Im Normalspiel einen Starter wählen. Unter Race jede Strecke antippen.
-   Free training startet eine Übungsfahrt ohne Beleg, Geld oder Freischaltung.
-   Race plus Rivalenname startet den gewerteten Lauf. Nori besiegen, dann
-   Rin im Dockyard schlagen, um die anderen Rivalen freizuschalten.
-2. Im Rennen Leertaste oder die große Taste unten drücken. Beim Signal Launch!
-   erneut drücken, dann bei Shift! schalten. Der Pfeil und die beschriftete
-   Rückmeldung funktionieren auch lautlos. R startet neu, Esc kürzt das
-   Ausrollen ab. Rematch startet direkt. Tracks bzw. Garage führt zurück.
-3. In der Demo sind alle Strecken und Rivalen bereits freigeschaltet.
-   Ein offenes Preisgeld zuerst abholen. Rennmenü und Garage bieten jeweils
-   die drei Strecken an. Crew und Leistungsteile verwenden die alten Regeln.
+Schnelltest für Nico
 
-Normalspiel und Demo verwenden getrennte lokale Teststände. A und B teilen
-sich unter derselben Adresse diese Stände. Für einen unabhängigen Vergleich
-unterschiedliche Browserprofile verwenden. Ein Reset betrifft nur das aktuelle
-Testprofil. Die Seite auf GitHub Pages hat einen eigenen Browser-Speicher.
+1. Für einen unabhängigen Vergleich mit 006B ein eigenes Browserprofil
+   verwenden. Im selben Profil unter derselben Adresse öffnet 007A auch
+   alte Drag-Spielstände. 006B kennt neue Teile anschließend nicht.
+   Ein neues Demo-Profil hat alle Leistungsteile im Besitz. In bestehenden
+   Demos bleiben die bisherigen Käufe erhalten. Bei Bedarf separat in einem
+   frischen Profil testen. Kein Reset des Normalstands erforderlich.
 
-4. Unter Style Lack, Felgen, Höhe und Schweller kombinieren. Cancel verwirft
-   die Vorschau. Buy kauft nur neue Teile. Stock und Apply rüsten zurück.
-   Für Signature mit dem jeweiligen Auto ein Rivalenrennen gewinnen und
-   das Preisgeld abholen. Danach in Style kostenlos auswählen und anwenden.
+2. In der Demo Akari RZ-T wählen. Unter Race Foundry antippen, dann Tuning.
+   A mit Wide Street und Short final drive montieren. ECU und Boost bleiben
+   auf Stock. Nach jeder Auswahl Fit free drücken. Die Vorschau allein
+   verändert das Auto nicht. Train fitted setup fährt mit montierten Teilen.
+
+3. Leertaste oder die große Taste unten startet die Ampel. Bei Launch!
+   erneut drücken, dann bei Shift! schalten. Save reference im Ergebnis
+   drücken und über Tuning zurück. Im Training gibt es weder Geld noch
+   Freischaltungen. Die große Zeit oben vergleicht mit dem Rivalen.
+
+4. B mit Street Sport Tires, Long final drive und Balanced ECU montieren.
+   Boost bleibt auf Stock. Wieder Train fitted setup wählen. Unten stehen
+   die Zeiten von B links unter You und von A rechts unter Reference.
+   Replace reference ersetzt nur die Messwerte für dieses Auto auf dieser
+   Strecke und Distanz. Ein Reload im selben Tab behält die Referenz.
+   Normalspiel und Demo sind getrennt. Beim Schließen des Tabs endet der
+   Vergleich. Es wird kein montierbares Setup gespeichert.
+
+5. Unter Race Mill Straight antippen und Schritte 2 bis 4 dort wiederholen.
+   Unter vergleichbar guten Schaltungen sollte B hier besser abschneiden.
+   Alle Messwerte und die genauen Eingaben stehen in Vergleich.md.

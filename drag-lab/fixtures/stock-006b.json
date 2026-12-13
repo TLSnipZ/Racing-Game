@@ -1,0 +1,20 @@
+[
+  {"id": "rz-t", "d": 201, "track": "mei", "ms": 11500, "sixty": 3250, "speed": 113.70516247920933, "rival": 11980, "cash": 15000, "shifts": ["Perfect", "Perfect", "Perfect"]},
+  {"id": "rz-t", "d": 402, "track": "kai", "ms": 15865, "sixty": 2615, "speed": 142.29892370831516, "rival": 16050, "cash": 15000, "shifts": ["Perfect", "Perfect", "Perfect", "Perfect"]},
+  {"id": "rz-t", "d": 201, "track": "nori", "ms": 10315, "sixty": 2615, "speed": 116.04314119843849, "rival": 10575, "cash": 10000, "shifts": ["Perfect", "Perfect", "Perfect"]},
+  {"id": "rz-t", "d": 402, "track": "nori", "ms": 15865, "sixty": 2615, "speed": 142.29892370831516, "rival": 16115, "cash": 10000, "shifts": ["Perfect", "Perfect", "Perfect", "Perfect"]},
+  {"id": "rz-t", "d": 201, "track": "rin", "ms": 10315, "sixty": 2615, "speed": 116.04314119843849, "rival": 10395, "cash": 15000, "shifts": ["Perfect", "Perfect", "Perfect"]},
+  {"id": "rz-t", "d": 402, "track": "rin", "ms": 15865, "sixty": 2615, "speed": 142.29892370831516, "rival": 15825, "cash": 7000, "shifts": ["Perfect", "Perfect", "Perfect", "Perfect"]},
+  {"id": "tora-85", "d": 201, "track": "mei", "ms": 11585, "sixty": 3275, "speed": 112.64784197731063, "rival": 11980, "cash": 15000, "shifts": ["Perfect", "Perfect", "Perfect"]},
+  {"id": "tora-85", "d": 402, "track": "kai", "ms": 15980, "sixty": 2630, "speed": 140.94386640149682, "rival": 16050, "cash": 15000, "shifts": ["Perfect", "Perfect", "Perfect"]},
+  {"id": "tora-85", "d": 201, "track": "nori", "ms": 10370, "sixty": 2630, "speed": 115.0589237768825, "rival": 10575, "cash": 10000, "shifts": ["Perfect", "Perfect", "Perfect"]},
+  {"id": "tora-85", "d": 402, "track": "nori", "ms": 15980, "sixty": 2630, "speed": 140.94386640149682, "rival": 16115, "cash": 10000, "shifts": ["Perfect", "Perfect", "Perfect"]},
+  {"id": "tora-85", "d": 201, "track": "rin", "ms": 10370, "sixty": 2630, "speed": 115.0589237768825, "rival": 10395, "cash": 15000, "shifts": ["Perfect", "Perfect", "Perfect"]},
+  {"id": "tora-85", "d": 402, "track": "rin", "ms": 15980, "sixty": 2630, "speed": 140.94386640149682, "rival": 15825, "cash": 7000, "shifts": ["Perfect", "Perfect", "Perfect"]},
+  {"id": "pico-rs", "d": 201, "track": "mei", "ms": 11700, "sixty": 3320, "speed": 112.64127068143809, "rival": 11980, "cash": 15000, "shifts": ["Perfect", "Perfect", "Perfect"]},
+  {"id": "pico-rs", "d": 402, "track": "kai", "ms": 15970, "sixty": 2650, "speed": 141.06508639686285, "rival": 16050, "cash": 15000, "shifts": ["Perfect", "Perfect", "Perfect"]},
+  {"id": "pico-rs", "d": 201, "track": "nori", "ms": 10370, "sixty": 2650, "speed": 115.44203918687914, "rival": 10575, "cash": 10000, "shifts": ["Perfect", "Perfect", "Perfect"]},
+  {"id": "pico-rs", "d": 402, "track": "nori", "ms": 15970, "sixty": 2650, "speed": 141.06508639686285, "rival": 16115, "cash": 10000, "shifts": ["Perfect", "Perfect", "Perfect"]},
+  {"id": "pico-rs", "d": 201, "track": "rin", "ms": 10370, "sixty": 2650, "speed": 115.44203918687914, "rival": 10395, "cash": 15000, "shifts": ["Perfect", "Perfect", "Perfect"]},
+  {"id": "pico-rs", "d": 402, "track": "rin", "ms": 15970, "sixty": 2650, "speed": 141.06508639686285, "rival": 15825, "cash": 7000, "shifts": ["Perfect", "Perfect", "Perfect"]}
+]

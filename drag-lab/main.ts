@@ -1,3 +1,4 @@
+import {pin, reference} from './reference';
 import { landscapeReady } from './tracks';
 import { createScene } from './scene';
 import { createAudio } from './audio';
@@ -45,11 +46,18 @@ function timeSlip() {
   label('total',seconds(player.finishMs!));
   label('margin-label',delta === 0 ? 'Gap' : delta < 0 ? 'Ahead by' : 'Behind by');
   label('margin',seconds(Math.abs(delta)));
+  if(practice) label('margin-label',(delta<0?'Ahead of ':delta>0?'Behind ':'Tied · ')+rivals[against].name);
+  const ref = practice ? reference(current(),run) : undefined;
+  el('baseline').hidden = !practice;
+  label('ref-name',ref ? 'Ref · '+ref.name : 'Compare on this strip · This tab');
+  label('pin',ref?'Replace reference':'Save reference');
+  (el('pin') as HTMLButtonElement).disabled=false;
+  document.querySelector('th.nori')!.textContent=ref?'Reference':rivals[against].name;
   const rows = [
-    ['Reaction', player.reactionMs!, rival.reactionMs!],
-    ['60 ft', player.sixtyMs! - player.reactionMs!, rival.sixtyMs! - rival.reactionMs!],
-    ['Trap speed', player.speed, rival.speed],
-    ['Total', player.finishMs!, rival.finishMs!],
+    ['Reaction', player.reactionMs!, ref?.reaction ?? rival.reactionMs!],
+    ['60 ft', player.sixtyMs! - player.reactionMs!, ref?.sixty ?? rival.sixtyMs! - rival.reactionMs!],
+    ['Trap speed', player.speed, ref?.speed ?? rival.speed],
+    ['Total', player.finishMs!, ref?.total ?? rival.finishMs!],
   ] as const;
   el('splits').innerHTML = rows.map(([label, a, b]) => {
     const format = (n: number) => label === 'Trap speed' ? kmh(n) + ' km/h' : seconds(n) + ' s';
@@ -213,7 +221,7 @@ el('action').onpointerdown = event => {
 };
 el('action').onclick = event => { if (!event.detail) action(); };
 window.addEventListener('keydown', event => {
-  if (!onStrip()) return;
+  if (!onStrip() || event.target===el('pin')) return;
   if (event.code === 'Enter' && event.repeat) event.preventDefault();
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   const handler = event.code === 'Escape' ? skip : event.code === 'Space' ? action :
@@ -228,6 +236,14 @@ window.addEventListener('pagehide', interrupt);
 document.addEventListener('freeze', interrupt);
 document.addEventListener('visibilitychange', () => { if (document.hidden) interrupt(); });
 el('leave').onclick = leave;
+el('pin').onclick = () => {
+  if(!practice || !outro || !onStrip())return;
+  if(!pin(current(),run))return label('ref-name','Unable to store this reference.');
+  timeSlip();
+  label('pin','Saved ✓');
+  (el('pin') as HTMLButtonElement).disabled=true;
+  el('action').focus({preventScroll:true});
+};
 new ResizeObserver(render).observe(document.querySelector('canvas')!);
 Promise.all([ready,landscapeReady]).then(render);
 init((distance, rival, free) => {

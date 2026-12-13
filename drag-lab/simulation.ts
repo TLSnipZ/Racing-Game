@@ -22,7 +22,7 @@ const GEAR_LIMITS = [52, 86, 119, 157, 202]; // km/h at the limiter
 export const TOP_GEAR = GEAR_LIMITS.length;
 type Phase = 'ready' | 'staged' | 'racing' | 'finished' | 'foul' | 'missed' | 'interrupted';
 
-export type Ratio = 'stock' | 'short' | 'long';
+export type Ratio = 'stock' | 'close' | 'short' | 'long';
 export type Distance = 201 | 402;
 export type Strip = 'dockyard' | 'foundry' | 'mill';
 
@@ -43,7 +43,7 @@ function lane(ratio: Ratio = 'stock') {
 export type Lane = ReturnType<typeof lane>;
 
 function gearLimit(car: Lane) {
-  const scale = car.ratio === 'short' ? 0.87 : car.ratio === 'long' ? 1.15 : 1;
+  const scale = car.ratio === 'close' ? .94 : car.ratio === 'short' ? 0.87 : car.ratio === 'long' ? 1.15 : 1;
   return GEAR_LIMITS[car.gear - 1] * scale;
 }
 
@@ -71,7 +71,7 @@ function drive(car: Lane, build: RaceBuild, ms: number, distance: Distance, stri
   const band = Math.min(1, Math.max(car.gear === 1 ? 0.8 : 0.35, rpm(car) / 4800));
   // Prototype final drives. Short trades top-end pull for wheel torque.
   const high = Math.max(0, Math.min(1, (car.speed - 24) / 8));
-  const gearing = car.ratio === 'short' ? 1.13 - 0.42 * high : car.ratio === 'long' ? 0.97 + 0.12 * high : 1;
+  const gearing = car.ratio === 'close' ? 1.06 - .18 * high : car.ratio === 'short' ? 1.13 - 0.42 * high : car.ratio === 'long' ? 0.97 + 0.12 * high : 1;
   const pull = ms < car.shiftUntil ? 0 : Math.min(traction, watts * band * gearing / (build.weightKg * Math.max(1, car.speed)));
   const drag = 0.12 + 0.38 * car.speed ** 2 / build.weightKg;
   const top = gearLimit(car) / 3.6;

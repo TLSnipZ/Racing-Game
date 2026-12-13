@@ -114,3 +114,47 @@ it('does not import the normal wallet in demo mode or restore a reset demo from 
   expect(read(storage,DEMO)).toBeNull();
   expect(read(storage)).toEqual(normal);
 });
+
+describe('DRAG-007A street tuning',()=>{
+  const launch = {tires:'wide',ratio:'short'} as const;
+  const pull = {tires:'street',ratio:'long',ecu:'ecu'} as const;
+  function drive(d:Distance,fitted:GarageCar['fitted'],edges?:number[]){
+    const s=demoStart();
+    s.garage['rz-t']!.fitted=fitted;
+    const run=makeRun(s,d,industrialRival(d));
+    run.press(0);
+    for(let t=5;run.active&&t<30000;t+=5){
+      run.advance(t);
+      const shift=edges ? edges.includes(t) : rpm(run.player)>=6500&&run.player.gear<5;
+      if(t===2600||shift)run.press(t);
+    }
+    const p=run.player;
+    return [p.sixtyMs!-p.reactionMs!,p.finishMs,Math.round(p.speed*3.6),p.shifts.length];
+  }
+  it('switches winners with identical button edges, without changing either course',()=>{
+    const edges=[5500,8000,11000,15000];
+    expect(drive(201,launch,edges)).toEqual([3005,11055,111,3]);
+    expect(drive(201,pull,edges)).toEqual([3085,11670,109,3]);
+    expect(drive(402,launch,edges)).toEqual([2520,16820,130,4]);
+    expect(drive(402,pull,edges)).toEqual([2530,16000,141,4]);
+  });
+  it('retains the crossover at 6500 RPM and exposes the extra shift',()=>{
+    expect(drive(201,launch)).toEqual([3010,10925,113,3]);
+    expect(drive(201,pull)).toEqual([3080,11040,118,2]);
+    expect(drive(402,launch)).toEqual([2520,15875,133,4]);
+    expect(drive(402,pull)).toEqual([2530,15455,149,3]);
+    expect(drive(201,{...launch,ratio:'close'})[1]).toBe(10940);
+    expect(drive(402,{...launch,ratio:'close'})[1]).toBe(15765);
+  });
+  it('does not convert extra power into grip or guarantee a faster finish',()=>{
+    const edges=[6380,9385,12790];
+    expect(drive(201,{},edges).slice(0,2)).toEqual([3250,11495]);
+    expect(drive(201,{ecu:'ecu'},edges).slice(0,2)).toEqual([3250,11525]);
+    expect(setup('rz-t',{boost:'boost',ecu:'ecu'}).build.powerPs).toBe(198);
+  });
+  it.each(carIds)('%s uses actual model power and applies the wide wheel mass and grip',id=>{
+    const base=setup(id,{}).build;
+    const tuned=setup(id,{tires:'wide',ecu:'ecu'}).build;
+    expect(tuned).toEqual({...base,powerPs:Math.round(base.powerPs*1.06),weightKg:base.weightKg+16,grip:base.grip+12});
+  });
+});

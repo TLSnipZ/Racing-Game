@@ -152,3 +152,35 @@ describe.each(carIds)('%s appearance',id=>{
     }
   });
 });
+
+describe.each(carIds)('%s · Street parts wallet', id=>{
+  it('charges once per new part and restores the original build',()=>{
+    let s={...start(id),cash:24500};
+    for(const [slot,part] of [['tires','wide'],['ratio','close'],['ecu','ecu']] as const){
+      expect(()=>fit({...s,cash:0},slot,part)).toThrow('Not enough');
+      const purchased=fit(s,slot,part);
+      expect(fit(fit(purchased,slot),slot,part)).toEqual(purchased);
+      s=purchased;
+    }
+    expect(s.cash).toBe(0);
+    for(const slot of ['tires','ratio','ecu'] as const)s=fit(s,slot);
+    expect(s.garage[id]?.fitted).toEqual({});
+    expect(s.garage[id]?.owned).toEqual(['wide','close','ecu']);
+    expect(s.cash).toBe(0);
+  });
+});
+
+// Captured from de9972a. Each row uses a 200 ms reaction and 6500 RPM shifts.
+import stock006 from './fixtures/stock-006b.json';
+it.each(stock006)('matches DRAG-006B stock $id $track $d m',row=>{
+  const id=carIds.find(key=>key===row.id)!;
+  const s={...start(id),nori:true,rin:true};
+  const against=row.track as RivalId;
+  const run=race(s,row.d as Distance,against);
+  const result=collect(finish(s,run,against,1),1);
+  expect(result.last).toMatchObject({total:row.ms,rival:row.rival});
+  expect(result.cash).toBe(row.cash);
+  expect(run.player.sixtyMs!-200).toBe(row.sixty);
+  expect(run.player.speed*3.6).toBeCloseTo(row.speed,8);
+  expect(run.player.shifts).toEqual(row.shifts);
+});

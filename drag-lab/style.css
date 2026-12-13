@@ -861,3 +861,21 @@ main { padding-top:clamp(10px,2.4vh,24px) }
 #home nav{gap:4px}
 #home nav button{font-size:15px;letter-spacing:0}
 }
+
+/* Street workshop and training splits */
+.parts:has(>div:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
+.build-stats {display:flex;justify-content:space-between;font:700 14px var(--mono);gap:4px}
+.build-stats small{display:block;color:#abc0d5;margin-bottom:4px}
+.build-stats strong{color:var(--accent)}
+#home .choices button{overflow-wrap:anywhere;min-height:46px}
+#home .quote #test-fit{font-size:14px;min-height:44px;background:#23384a;color:#cae8ff}
+#baseline:not([hidden]){display:flex;align-items:center;gap:7px;justify-content:space-between;margin-top:4px}
+#ref-name{font:600 11px/1.3 Arial;color:#bcd3ec;overflow-wrap:anywhere}
+#pin{min-height:44px;flex-shrink:0;padding:5px 9px;color:#ffca81;border:1px solid #986d39;background:#2c2520;font-size:13px}
+#pin:disabled{color:#8ce5cb;border-color:#487566}
+@media(max-width:720px){
+  .choices:has(>button:nth-child(4)){grid-template-columns:1fr 1fr;grid-auto-flow:row}
+  #home .choices button{gap:2px; padding:6px 8px}
+  .parts b{overflow-wrap:anywhere}
+  #strip.finished:has(#baseline:not([hidden])) .scene{height:clamp(222px,100svh - 418px,458px)}
+}

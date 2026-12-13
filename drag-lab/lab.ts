@@ -1,3 +1,4 @@
+import {clearReferences} from './reference';
 import { empty, install, mods, prices, cost, type Mod } from './custom';
 import { designs } from './finishers';
 import { drawTrack, landscapeReady } from './tracks';
@@ -56,7 +57,7 @@ export function current() { return save!; }
 
 const trim = { 'pico-rs': 'Sport hatch', 'tora-85': 'Sport coupe', 'rz-t': 'Turbo GT' };
 const partName = (part?: Part) => part ? parts[part].name : 'Stock';
-const slotName = { tires: 'Tires', ratio: 'Final drive', boost: 'Boost' };
+const slotName = { tires: 'Tires', ratio: 'Final drive', ecu: 'ECU', boost: 'Boost' };
 const active = (yes: boolean) => yes ? 'aria-pressed="true"' : '';
 const nextGoal = (s: Save) => !s.nori ? 'Beat Nori to unlock the crew and boss run.' :
   !s.rin ? 'Crew unlocked. Beat Rin to take the dockyard title.' : 'Dockyard champion · Ironworks ' + (Number(s.mei) + Number(s.kai)) + '/2 wins';
@@ -160,7 +161,7 @@ function tuning(s: Save) {
   const changed = preview && car.fitted[preview.slot] !== preview.part ? preview : null;
   const from = preview && partName(car.fitted[preview.slot]);
   const to = preview && partName(preview.part);
-  return `<div class="split tuning"><article class="panel shop"><small>${models[s.active].name} &nbsp; / &nbsp; Workshop</small>
+  return `<div class="split tuning"><article class="panel shop"><small>${models[s.active].name} &nbsp; / &nbsp; ${models[s.active].engine}</small>
     <h2>Workshop</h2>${slots(s.active).map(slot => `<h3>${slotName[slot]}</h3>
       <div class="choices">${[undefined, ...options(slot)].map(part => {
         const fitted = part === car.fitted[slot];
@@ -171,6 +172,7 @@ function tuning(s: Save) {
     </article><article class="panel quote" aria-live="polite"><small>${industrial() ? 'Ironworks' : 'Dockyard'} · Setup preview</small>${parked(s.active,false,true)}
       <div class="compare">${preview ? `<div><small>Current</small><b>${from}</b></div><i>→</i><div><small>Preview</small><b>${to}</b></div>` : '<b>Select a part to compare</b>'}</div>
       ${changed ? `<p class="change">${changed.part ? parts[changed.part].detail : 'Restore stock '+slotName[changed.slot]}</p>` : ''}
+      <div class="build-stats">${(['powerPs','grip','weightKg'] as const).map((field,i)=>`<div><small>${['PS','Grip','kg'][i]}</small>${current.build[field]}${next.build[field]===current.build[field]?'':` → <strong>${next.build[field]}</strong>`}</div>`).join('')}</div>
       <table><thead><tr><th>Strip</th><th>Current</th><th>Preview</th></tr></thead><tbody>
       ${([201,402] as const).map(d => {
         const strip = industrial() ? stripFor(industrialRival(d)) : 'dockyard';
@@ -178,8 +180,9 @@ function tuning(s: Save) {
         const b = benchmark(next.build, next.ratio, d, strip);
         return `<tr><td>${d} m</td><td>${seconds(a)} s</td><td data-delta="${a===b ? '' : (b<a ? '−' : '+')+seconds(Math.abs(a-b))+' s'}" class="${a > b ? 'better' : a < b ? 'worse' : ''}">${seconds(b)} s</td></tr>`;
       }).join('')}</tbody></table>
-      <p>Reference run · 0.200 s reaction, shifts at 6,500 RPM.</p>
+      <p>${industrial()?'Foundry / Mill':'Dockyard'} estimate · 0.200 s reaction, shifts at 6,500 RPM. Your timing can change the result.</p>
       <button class="primary" id="fit" ${changed ? '' : 'disabled'}>${!changed ? 'Current setup' : cost ? 'Buy & fit · '+yen(cost) : 'Fit free'}</button>
+      <button id="test-fit" ${pending(s)?'disabled':''}>Train fitted setup · ${courses[stripFor(against)].name} ${distance} m</button>
       <button data-view="garage">Back to garage</button></article></div>`;
 }
 function crewPanel(s: Save) {
@@ -269,13 +272,13 @@ function paint(fittedSlot?: Slot) {
 }
 
 export function showGarage() {
-  if (view !== 'tracks') view = 'garage';
+  if (view !== 'tracks' && view !== 'tuning') view = 'garage';
   home.hidden = false;
   el('strip').hidden = true;
   el('balance').hidden = false;
   document.querySelector<HTMLElement>('.tools')!.hidden = true;
   paint();
-  (el('race') ?? el('practice'))?.focus({preventScroll:true});
+  (el('test-fit') ?? el('race') ?? el('practice'))?.focus({preventScroll:true});
   window.scrollTo(0,0);
 }
 
@@ -312,6 +315,7 @@ export function init(openStrip: (distance: Distance, against: RivalId, free: boo
   dialog.onclose = () => {
     if (dialog.returnValue === 'erase') attempt(() => {
       clearProfile(localStorage, profile);
+      clearReferences();
       save = null;
       failed = false;
       if (demo) commit(demoStart());
@@ -368,14 +372,16 @@ export function init(openStrip: (distance: Distance, against: RivalId, free: boo
       }
       if (d.job) selectedJob = d.job as Job;
       if (button.id === 'crew-action') commit(crew(save, Date.now(), selectedJob));
-      const free = button.id === 'practice';
+      const fromShop = button.id === 'test-fit';
+      const free = button.id === 'practice' || fromShop;
       if ((free || button.id === 'race' && eligible(save,distance,against)) && !pending(save)) {
+        if(fromShop) preview=null;
         home.hidden = true;
         el('balance').hidden = true;
         el('strip').hidden = false;
         document.querySelector<HTMLElement>('.tools')!.hidden = false;
         window.scrollTo(0,0);
-        el("back-label").textContent=view === "tracks" ? "Tracks" : "Garage";
+        el("back-label").textContent=fromShop ? "Tuning" : view === "tracks" ? "Tracks" : "Garage";
         return openStrip(distance, against, free);
       }
       paint(fittedSlot);

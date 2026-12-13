@@ -34,18 +34,22 @@ export const jobs = {
 export type Job = keyof typeof jobs;
 const tires = findPart('aoba-street-tires')!;
 const slicks = findPart('senka-semi-slicks')!;
+const ecu = findPart('aoba-balanced-ecu')!;
 const turbo = findPart('kurogane-response-turbo')!;
 export const parts = {
-  street: { slot: 'tires', name: tires.name, price: tires.priceYen, detail: '+8 grip' },
-  slick: { slot: 'tires', name: slicks.name, price: slicks.priceYen, detail: '+17 grip' },
-  short: { slot: 'ratio', name: 'Short final drive', price: 6000, detail: 'More pull off the line' },
-  long: { slot: 'ratio', name: 'Long final drive', price: 6000, detail: 'More pull at speed' },
-  boost: { slot: 'boost', name: 'Response boost', price: turbo.priceYen, detail: '+22% power · +8 kg' },
+  street: { slot: 'tires', name: tires.name, price: tires.priceYen, detail: '+8 grip · Faster launches until power limits pull. No extra PS.' },
+  wide: { slot: 'tires', name: 'Wide Street', price: 10500, detail: '+12 grip · Stronger launch on loose asphalt. Wider wheels add 16 kg and slow the top end.' },
+  slick: { slot: 'tires', name: slicks.name, price: slicks.priceYen, detail: '+17 grip · Best launch. No extra pull once power limits acceleration.' },
+  close: { slot: 'ratio', name: 'Street 0.94', price: 6000, detail: '6% less speed per gear. More low-speed pull, less above 100 km/h. Shift sooner.' },
+  short: { slot: 'ratio', name: 'Short final drive', price: 6000, detail: '13% less speed per gear. Strong pull down low, weaker at speed. May need a fifth gear shift.' },
+  long: { slot: 'ratio', name: 'Long final drive', price: 6000, detail: '15% more speed per gear. Pulls harder at speed but softer at launch.' },
+  ecu: { slot: 'ecu', name: ecu.name, price: ecu.priceYen, detail: '+6% of stock power · No added grip. Earlier shifts may be needed. No launch gain at the traction limit.' },
+  boost: { slot: 'boost', name: 'Response boost', price: turbo.priceYen, detail: '+22% of stock power · +8 kg. Turbo only. No added grip.' },
 } as const;
 export type Part = keyof typeof parts;
 export type Slot = typeof parts[Part]['slot'];
 export type GarageCar = { dress?: Dress; owned: Part[]; fitted: Partial<Record<Slot, Part>> };
-export const slots = (id: CarId): Slot[] => id === 'rz-t' ? ['tires','ratio','boost'] : ['tires','ratio'];
+export const slots = (id: CarId): Slot[] => id === 'rz-t' ? ['tires','ratio','ecu','boost'] : ['tires','ratio','ecu'];
 export const options = (slot: Slot) => (Object.keys(parts) as Part[]).filter(key => parts[key].slot === slot);
 
 export type Slip = {
@@ -100,13 +104,15 @@ export function setup(id: CarId, fitted: GarageCar['fitted']) {
   const car = models[id];
   const rubber = fitted.tires === 'street' ? tires : fitted.tires === 'slick' ? slicks : null;
   const boost = id === 'rz-t' && fitted.boost ? turbo.modifiers : {};
+  const calibration = fitted.ecu === 'ecu' ? ecu.modifiers.powerBps! : 0;
+  const wide = fitted.tires === 'wide';
   const build: RaceBuild = {
-    ...ratings[id], grip: ratings[id].grip + (rubber?.modifiers.grip ?? 0),
-    powerPs: Math.round(car.hp * (10000 + (boost.powerBps ?? 0)) / 10000),
-    weightKg: car.weightKg + (boost.weightKg ?? 0),
+    ...ratings[id], grip: ratings[id].grip + (wide ? 12 : rubber?.modifiers.grip ?? 0),
+    powerPs: Math.round(car.hp * (10000 + calibration + (boost.powerBps ?? 0)) / 10000),
+    weightKg: car.weightKg + (wide ? 16 : 0) + (boost.weightKg ?? 0),
     engineCondition: car.engineCondition, transmissionCondition: car.transmissionCondition,
   };
-  const ratio: Ratio = fitted.ratio === 'short' || fitted.ratio === 'long' ? fitted.ratio : 'stock';
+  const ratio: Ratio = fitted.ratio === 'close' || fitted.ratio === 'short' || fitted.ratio === 'long' ? fitted.ratio : 'stock';
   return { build, ratio };
 }
 
